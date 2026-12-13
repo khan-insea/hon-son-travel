@@ -63,6 +63,8 @@ body.adm{background:var(--sand);min-height:100vh}
 .adm-list li:first-child{border-top:0}
 .adm-list span:first-child{overflow-wrap:anywhere}
 .adm-list span:last-child{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+.adm-list li.adm-list__stack{flex-direction:column;gap:2px}
+.adm-list li.adm-list__stack span:last-child{font-weight:400;font-size:var(--fs-1)}
 .adm-card--table{overflow-x:auto;padding:var(--s-3) var(--s-4)}
 .adm-table{width:100%;border-collapse:collapse;font-size:var(--fs-2);min-width:560px}
 .adm-table th,.adm-table td{text-align:left;padding:var(--s-3) var(--s-2);border-top:1px solid var(--line);vertical-align:middle}
