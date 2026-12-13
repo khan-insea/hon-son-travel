@@ -27,6 +27,7 @@ const SHELL = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
 /* ---------- Tiện ích ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => { const s = String(u || "").trim(); try { return /^https?:$/.test(new URL(s).protocol) ? s : ""; } catch (_) { return ""; } };
 const phoneFmt = p => String(p || "").replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3");
 const url = p => BASE + p;
 const STATUS = {
@@ -118,10 +119,10 @@ function listingPage(it) {
   const rel = L.filter(x => x.cat === it.cat && x.id !== it.id).sort(byRank).slice(0, 12);
   const hub = hubOf(it), near = hub ? inHub(hub).filter(x => x.id !== it.id && x.cat !== it.cat).slice(0, 8) : [];
   const links = [];
-  if (it.website) links.push(`<li><a href="${esc(it.website)}" rel="noopener">Website chính thức</a></li>`);
-  if (it.booking) links.push(`<li><a href="${esc(it.booking)}" rel="noopener">Đặt trực tiếp</a></li>`);
-  if (it.social) links.push(`<li><a href="${esc(it.social)}" rel="noopener">Fanpage / truyền thông</a></li>`);
-  links.push(`<li><a href="${esc(it.maps || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(it.name + " Hòn Sơn An Giang"))}" rel="noopener">Mở trên Google Maps</a></li>`);
+  if (safeUrl(it.website)) links.push(`<li><a href="${esc(safeUrl(it.website))}" rel="noopener">Website chính thức</a></li>`);
+  if (safeUrl(it.booking)) links.push(`<li><a href="${esc(safeUrl(it.booking))}" rel="noopener">Đặt trực tiếp</a></li>`);
+  if (safeUrl(it.social)) links.push(`<li><a href="${esc(safeUrl(it.social))}" rel="noopener">Fanpage / truyền thông</a></li>`);
+  links.push(`<li><a href="${esc(safeUrl(it.maps) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(it.name + " Hòn Sơn An Giang"))}" rel="noopener">Mở trên Google Maps</a></li>`);
   const body = `<div class="container" style="padding:var(--s-5) 0 var(--s-6)">
     <nav class="crumbs crumbs--light" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <a href="${catPath(c.slug)}">${esc(c.name)}</a> › ${esc(it.name)}</nav>
     <article>
