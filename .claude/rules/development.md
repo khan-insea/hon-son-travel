@@ -18,7 +18,7 @@
 - `main` = **production** (Vercel tự deploy). Không push, merge, force-push vào `main` khi chưa được duyệt rõ ràng trong lần làm việc đó.
 - Làm trên nhánh mới, mở PR, gửi link **Preview** của Vercel để chủ dự án xem.
 - Skill: `deploy-to-vercel` (quy trình deploy), `vercel-optimize` (tốc độ, chi phí), `vercel-cli-with-tokens` (chỉ khi có token do chủ dự án cung cấp qua biến môi trường, không commit token).
-- Giữ `.vercelignore` loại trừ `.claude`.
+- Giữ `.vercelignore` loại trừ `.claude` và `CLAUDE.md`.
 
 ## Mã nguồn
 - JS thuần ES2017+, không thư viện ngoài nếu không cần; CSS dùng biến trong `:root`.

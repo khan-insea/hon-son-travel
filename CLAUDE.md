@@ -6,7 +6,7 @@ Website du lịch đảo Hòn Sơn (Kiên Giang). Chủ dự án viết yêu c�
 - Website tĩnh, không có bước build: `index.html`, `assets/css/style.css`, `assets/js/data.js` (thông tin site, danh mục, blog, FAQ, gói đối tác), `assets/js/directory.js` (171 địa điểm, sinh từ Excel), `assets/js/app.js` (router dạng `#/...`, tìm kiếm, lọc, yêu thích, form).
 - `tools/import_excel.py` chuyển file Excel danh bạ thành `directory.js` (có `OVERRIDES` cho id, mô tả, emoji).
 - Deploy: GitHub `main` → Vercel **tự deploy production** (https://hon-son-travel.vercel.app). Nhánh khác chỉ tạo bản Preview.
-- `.claude/` không được đưa lên website (đã có trong `.vercelignore`).
+- `.claude/` và `CLAUDE.md` không được đưa lên website (đã có trong `.vercelignore`).
 
 ## Quy tắc bắt buộc (ưu tiên cao nhất)
 1. **Không deploy production khi chưa được duyệt**: không push, merge hay commit thẳng vào `main`. Làm trên nhánh riêng, mở PR, gửi link Preview, chờ chủ dự án đồng ý.
