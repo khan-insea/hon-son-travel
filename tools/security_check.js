@@ -74,13 +74,25 @@ else {
 }
 
 /* 5. Mã JS trang web không dùng eval / new Function / script ngoài */
-for (const f of ["assets/js/app.js", "assets/js/data.js", "index.html"]) {
+for (const f of ["assets/js/app.js", "assets/js/data.js", "index.html", "admin/index.html", "admin/admin.js"]) {
   const t = read(f);
   if (/\beval\s*\(|new Function\s*\(/.test(t)) err(`${f} dùng eval/new Function`);
   if (/<script[^>]+src=["']https?:/i.test(t)) err(`${f} tải script từ domain ngoài (cần duyệt và SRI)`);
   if (/target="_blank"(?![^>]*rel="[^"]*noopener)/.test(t)) err(`${f} có link target="_blank" thiếu rel="noopener"`);
 }
 ok("Mã JS: không eval, không script ngoài, link mở tab mới có noopener");
+if (/\.innerHTML\s*=/.test(read("admin/admin.js"))) err("admin/admin.js không được dùng innerHTML (dữ liệu từ API phải qua textContent)");
+
+/* 5b. API quản trị: mọi endpoint phải kiểm tra đăng nhập, không trả token */
+const apiDir = path.join(ROOT, "api", "admin");
+if (fs.existsSync(apiDir)) {
+  const eps = fs.readdirSync(apiDir).filter(f => f.endsWith(".js") && !f.startsWith("_"));
+  for (const f of eps) {
+    const t = fs.readFileSync(path.join(apiDir, f), "utf8");
+    if (f !== "login.js" && !/if \(guard\(req, res\)\) return;/.test(t)) err(`api/admin/${f} không gọi guard() (thiếu kiểm tra đăng nhập)`);
+  }
+  ok(`API quản trị: ${eps.length} endpoint, đều kiểm tra đăng nhập`);
+}
 
 /* 6. Skills: khoá SHA-256 và hook */
 const SK = path.join(ROOT, ".claude", "skills"), LOCK = path.join(ROOT, ".claude", "skills.lock.json");

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị Hòn Sơn Travel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#063f54">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23063f54'/><path d='M5 22 12 11l4 6 3-4 8 9Z' fill='%23faf6ee'/></svg>">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body class="adm">
+  <header class="adm-top">
+    <div class="adm-wrap adm-top__in">
+      <div>
+        <p class="adm-top__kicker">Trung tâm quản trị</p>
+        <h1 class="adm-top__title">Hòn Sơn Travel</h1>
+      </div>
+      <div class="adm-top__actions" id="top-actions" hidden>
+        <span class="adm-top__time" id="updated"></span>
+        <button type="button" class="adm-btn adm-btn--ghost" id="refresh">Làm mới</button>
+        <button type="button" class="adm-btn adm-btn--ghost" id="logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="adm-wrap" id="main" tabindex="-1">
+    <section class="adm-login" id="login" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Đăng nhập</h2>
+      <p class="adm-muted">Trang này chỉ dành cho quản trị viên.</p>
+      <form id="login-form" novalidate>
+        <label for="pw">Mật khẩu quản trị</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+        <p class="adm-error" id="login-error" role="alert"></p>
+        <button type="submit" class="adm-btn adm-btn--primary">Đăng nhập</button>
+      </form>
+    </section>
+
+    <div id="dash" hidden>
+      <p class="adm-notice" id="notice" role="status" hidden></p>
+
+      <section class="adm-sec" aria-labelledby="h-health">
+        <div class="adm-sec__head">
+          <h2 id="h-health">Tình trạng hoạt động</h2>
+          <span class="adm-pill" id="health-pill"></span>
+        </div>
+        <div class="adm-grid" id="health-tiles"></div>
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h3>Uptime: 48 lần kiểm tra gần nhất</h3>
+            <a id="uptime-link" target="_blank" rel="noopener noreferrer">Xem trên GitHub</a>
+          </div>
+          <div class="adm-bars" id="uptime-bars" role="img" aria-label="Chưa có dữ liệu uptime"></div>
+          <p class="adm-muted adm-small" id="uptime-note"></p>
+        </div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-sec">
+        <div class="adm-sec__head">
+          <h2 id="h-sec">Bảo mật</h2>
+          <span class="adm-pill" id="sec-pill"></span>
+        </div>
+        <div class="adm-card"><ul class="adm-checks" id="sec-list"></ul></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-soon">
+        <h2 id="h-soon">Sắp có</h2>
+        <div class="adm-grid">
+          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">Lượt truy cập</p><p class="adm-tile__sub">Giai đoạn 2: Vercel Web Analytics</p></div>
+          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">Tốc độ</p><p class="adm-tile__sub">Giai đoạn 2: PageSpeed Insights</p></div>
+          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">SEO</p><p class="adm-tile__sub">Giai đoạn 3: Google Search Console</p></div>
+        </div>
+      </section>
+    </div>
+
+    <p class="adm-muted" id="loading">Đang tải…</p>
+  </main>
+</body>
+</html>

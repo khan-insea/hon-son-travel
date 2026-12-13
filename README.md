@@ -64,3 +64,11 @@ node tools/build_static.js
 ```
 
 Link cũ dạng `#/...` vẫn hoạt động như trước.
+
+## Admin Dashboard (`/admin/`)
+Trang quản trị có mật khẩu, gom tình trạng hoạt động, uptime, deploy, số địa điểm và bảo mật vào một nơi.
+- Mã: `admin/` (giao diện), `api/admin/*` (Vercel Functions, Node, không thư viện ngoài), `.github/workflows/uptime.yml` (kiểm tra website mỗi 15 phút).
+- Biến môi trường cần đặt trong Vercel > Settings > Environment Variables (không bao giờ commit):
+  - `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`: tạo bằng `node tools/hash_admin_password.js`.
+  - `GITHUB_TOKEN`: fine-grained token chỉ đọc cho repo này (Actions, Commit statuses, Contents, Administration, Dependabot alerts, Secret scanning alerts, Metadata: read).
+- Trang và API có `noindex`, không nằm trong sitemap; mọi `/api/admin/*` (trừ đăng nhập) bắt buộc cookie phiên ký HMAC.
