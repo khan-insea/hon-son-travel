@@ -198,7 +198,7 @@ main{min-height:100vh;outline:none}
 .crumbs--light{color:var(--muted)} .crumbs--light a{color:var(--sea)}
 .filters{display:grid;grid-template-columns:1fr 220px 220px;gap:var(--s-3);margin:var(--s-5) 0 var(--s-3)}
 .filters__cat{grid-column:1/-1}
-.input,.select,textarea.input{width:100%;min-height:var(--tap);padding:10px 13px;border:1px solid #c9d4d8;border-radius:var(--r-sm);font-size:var(--fs-3);background:var(--white);color:var(--ink)}
+.input,.select,textarea.input,.book__form input{width:100%;min-height:var(--tap);padding:10px 13px;border:1px solid #c9d4d8;border-radius:var(--r-sm);font-size:var(--fs-3);background:var(--white);color:var(--ink)}
 .input:focus-visible,.select:focus-visible{outline:2px solid var(--sea);outline-offset:0;border-color:var(--sea)}
 .result-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);flex-wrap:wrap;margin:var(--s-3) 0 var(--s-4)}
 .result-bar p{margin:0;font-weight:600}
@@ -412,3 +412,30 @@ body.is-detail .fab__btn--zalo,body.is-detail .fab__btn--call{display:none}
 .area{padding:var(--s-6) 0 0;scroll-margin-top:calc(var(--header-h) + 16px)}
 .area + .area{border-top:1px solid var(--line);margin-top:var(--s-6)}
 .area__links{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+
+/* ---------- Sửa lỗi mobile (13/12/2026) ---------- */
+/* Nút "lên đầu" khi ẩn không chiếm chỗ: Zalo/Gọi nằm sát góc dưới, ít che nội dung */
+.fab__btn--top{order:-1}
+.fab__btn--top:not(.show){visibility:hidden}
+@media (max-width:640px){
+  /* Vùng chạm tối thiểu 44px */
+  .topbar__inner{padding:0}
+  .topbar a{min-height:var(--tap)}
+  .crumbs a{padding:12px 0}
+  /* Tiêu đề trang: icon nằm cùng dòng chữ, không đẩy tiêu đề thụt vào */
+  .page-hero h1{display:block}
+  .page-hero h1 .ico--lg{display:inline-block;vertical-align:-3px;margin-right:8px;width:26px;height:26px}
+  /* Bảng nguồn thông tin: chữ giải thích xuống dòng riêng, không bị ép cột hẹp */
+  .trust__list li{grid-template-columns:1fr auto;row-gap:6px}
+  .trust__list li .muted{grid-column:1/-1;grid-row:2}
+  .trust__list li .tag{justify-self:start}
+  /* Danh sách theo khu vực / gợi ý: cuộn ngang thay vì kéo dài hàng chục màn hình */
+  .grid--rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--s-3);margin-inline:-16px;padding:2px 16px var(--s-3);scrollbar-width:thin}
+  .grid--rail>*{scroll-snap-align:start}
+  /* Thẻ đầu tiên không bị dính sát mép màn hình khi cuộn bắt điểm */
+  .rail,.grid--rail{scroll-padding-inline:16px}
+  /* Thẻ chưa có ảnh: khung thấp hơn, đỡ cuộn (ảnh thật vẫn giữ 4:3) */
+  .card .cover--empty{aspect-ratio:5/2}
+  /* Chừa chỗ cho nút nổi Zalo/Gọi ở cuối trang */
+  .footer__bottom{padding-right:64px;padding-bottom:var(--s-6)}
+}
