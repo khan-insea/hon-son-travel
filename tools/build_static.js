@@ -230,7 +230,7 @@ if (!/<!-- seo:start/.test(SHELL)) throw new Error("index.html thiếu đánh d�
 fs.writeFileSync(path.join(ROOT, "index.html"), SHELL.replace(/<!-- seo:start[\s\S]*?seo:end -->/, homeSeo));
 
 // sitemap.xml: chỉ các trang được lập chỉ mục
-const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"], ["/khu-vuc/", TODAY, "0.8"],
+const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"], ["/khu-vuc/", TODAY, "0.8"], ["/chinh-sach-bao-mat/", "2026-12-13", "0.3"],
   ...CATS.map(c => [catPath(c.slug), TODAY, "0.8"]),
   ...POSTS.map(p => [postPath(p.slug), p.date, "0.7"]),
   ...L.filter(x => !isThin(x)).map(x => [listingPath(x), TODAY, "0.6"])];
