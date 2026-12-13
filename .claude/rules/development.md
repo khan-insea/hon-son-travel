@@ -8,7 +8,8 @@
 
 ## Dữ liệu 171 địa điểm
 - Nguồn: file Excel danh bạ → `python tools/import_excel.py "<file.xlsx>"` → `assets/js/directory.js`. Sửa hàng loạt thì sửa Excel hoặc `OVERRIDES`, rồi chạy lại script; không sửa tay hàng loạt trong `directory.js`.
-- Giữ nguyên `id` của địa điểm (là URL `#/dia-diem/<id>`).
+- Giữ nguyên `id` của địa điểm (là URL `#/dia-diem/<id>` và trang tĩnh `/dia-diem/<id>/`).
+- Sau mọi thay đổi `data.js`, `directory.js` hoặc `index.html`: chạy `node tools/build_static.js` để sinh lại trang tĩnh SEO, `sitemap.xml`, `robots.txt` và phần SEO của `index.html`. Không sửa tay các thư mục `dia-diem/`, `danh-muc/`, `blog/`.
 - Sau mọi thay đổi chạm tới dữ liệu, đếm lại và so với trước:
   `node -e "global.window=globalThis;eval(require('fs').readFileSync('assets/js/directory.js','utf8'));const L=window.LISTINGS;console.log(L.length,new Set(L.map(x=>x.id)).size)"`
   Hai số in ra phải bằng nhau và bằng **171** (hoặc đúng con số chủ dự án yêu cầu); số thứ hai là số `id` không trùng.

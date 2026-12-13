@@ -54,3 +54,13 @@ Trong `assets/js/directory.js`, thêm vào mảng `LISTINGS`:
   "short": "Mô tả ngắn", "desc": "Mô tả chi tiết", "img": "assets/img/anh.jpg" },
 ```
 `cat` phải là một trong: checkin, homestay, khach-san, resort, nha-hang, quan-an, cafe, dich-vu, tour, cong-ty-tour.
+
+## Trang tĩnh cho SEO
+
+Mỗi địa điểm, danh mục và bài cẩm nang có một trang HTML thật (`/dia-diem/<id>/`, `/danh-muc/<slug>/`, `/blog/<slug>/`) để Google lập chỉ mục, kèm `sitemap.xml` và `robots.txt`. Các trang này được sinh tự động, đừng sửa tay. Sau khi cập nhật dữ liệu, chạy:
+
+```
+node tools/build_static.js
+```
+
+Link cũ dạng `#/...` vẫn hoạt động như trước.
