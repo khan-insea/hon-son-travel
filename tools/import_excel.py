@@ -71,6 +71,25 @@ def slug(s):
 def clean(v):
     return str(v).strip() if v not in (None, "") else ""
 
+URL_KEYS = ("maps", "website", "social", "booking", "agent")
+
+
+def safe_urls(v, code=""):
+    """Chỉ giữ link http:// hoặc https:// (chặn javascript:, data:...). Nhiều link cách nhau bằng |."""
+    if not v:
+        return v
+    keep = []
+    for u in str(v).split("|"):
+        u = u.strip()
+        if not u:
+            continue
+        if re.match(r"(?i)^https?://[^\s/$.?#][^\s]*$", u):
+            keep.append(u)
+        else:
+            print(f"Cảnh báo: bỏ link không hợp lệ ở mã {code}: {u[:60]}")
+    return " | ".join(keep) if "|" in str(v) else (keep[0] if keep else "")
+
+
 def main(path, out):
     wb = openpyxl.load_workbook(path, data_only=True)
     items, media, used = [], [], set()
@@ -85,7 +104,7 @@ def main(path, out):
             if ws.title == "Blog truyền thông":
                 if d["Tên / dịch vụ"] != "HSG Travel":  # HSG Travel đã có ở Công ty tour
                     media.append(dict(code=code, name=d["Tên / dịch vụ"],
-                        url=d["Facebook / truyền thông"] or d["Website chính thức"], status=d["Trạng thái"]))
+                        url=safe_urls(d["Facebook / truyền thông"] or d["Website chính thức"], code), status=d["Trạng thái"]))
                 continue
             cat = SHEET_CAT.get(ws.title)
             if not cat or code in SKIP:
@@ -106,6 +125,8 @@ def main(path, out):
             for k in ("emoji", "short", "desc", "tags", "hot"):
                 if k in o:
                     it[k] = o[k]
+            for k in URL_KEYS:  # bảo mật: chỉ giữ link http(s)
+                it[k] = safe_urls(it.get(k), code)
             items.append({k: v for k, v in it.items() if v not in ("", None, [])})
     items += EXTRA
     with open(out, "w", encoding="utf-8") as f:

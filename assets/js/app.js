@@ -15,6 +15,8 @@
   const catIco = (slug, cls = "") => ico("c-" + (catBy[slug] ? slug : "checkin"), cls);
   const CONTACT_OK = !!S.contactReady;           // false = số hotline/Zalo của site còn là số giả
   const realLink = u => u && u !== "#";
+  // Bảo mật: chỉ nhận link http(s) từ dữ liệu, chặn javascript:, data:… (trả về "" nếu không hợp lệ)
+  const safeUrl = u => { const s = String(u || "").trim(); try { return /^https?:$/.test(new URL(s).protocol) ? s : ""; } catch (_) { return ""; } };
   const STATUS = {
     "Có nguồn chính chủ": { cls: "ok", icon: "i-check", label: "Có nguồn chính chủ", rank: 0 },
     "Có hồ sơ địa điểm": { cls: "map", icon: "i-pin", label: "Có hồ sơ Google Maps", rank: 1 },
@@ -34,7 +36,7 @@
   const offIsland = it => OFF_ISLAND.test(it.area || "");
   const AREAS = [...new Set(L.map(x => x.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
   const phoneFmt = p => String(p || "").replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3");
-  const placeMaps = it => it.maps || mapsUrl(`${it.name} Hòn Sơn An Giang`);
+  const placeMaps = it => safeUrl(it.maps) || mapsUrl(`${it.name} Hòn Sơn An Giang`);
   const fmtDate = d => new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(d));
   const byRank = (a, b) => st(a).rank - st(b).rank || (b.phone ? 1 : 0) - (a.phone ? 1 : 0);
   const GROUPS = [
@@ -363,10 +365,10 @@
       .sort((a, b) => (a.area === it.area && it.area ? -1 : 0) - (b.area === it.area && it.area ? -1 : 0) || st(a).rank - st(b).rank).slice(0, 4);
     const s = st(it);
     const links = [];
-    if (it.website) links.push(`<a href="${esc(it.website)}" target="_blank" rel="noopener">${ico("i-globe")}Website chính thức${ico("i-ext", "ico--sm")}</a>`);
-    if (it.booking) links.push(`<a href="${esc(it.booking)}" target="_blank" rel="noopener">${ico("i-cal")}Đặt trực tiếp${ico("i-ext", "ico--sm")}</a>`);
-    if (it.social) links.push(`<a href="${esc(it.social)}" target="_blank" rel="noopener">${ico("i-chat")}Fanpage / truyền thông${ico("i-ext", "ico--sm")}</a>`);
-    String(it.agent || "").split("|").map(u => u.trim()).filter(u => u && !u.includes("google.com/maps")).forEach(u => {
+    if (safeUrl(it.website)) links.push(`<a href="${esc(safeUrl(it.website))}" target="_blank" rel="noopener">${ico("i-globe")}Website chính thức${ico("i-ext", "ico--sm")}</a>`);
+    if (safeUrl(it.booking)) links.push(`<a href="${esc(safeUrl(it.booking))}" target="_blank" rel="noopener">${ico("i-cal")}Đặt trực tiếp${ico("i-ext", "ico--sm")}</a>`);
+    if (safeUrl(it.social)) links.push(`<a href="${esc(safeUrl(it.social))}" target="_blank" rel="noopener">${ico("i-chat")}Fanpage / truyền thông${ico("i-ext", "ico--sm")}</a>`);
+    String(it.agent || "").split("|").map(safeUrl).filter(u => u && !u.includes("google.com/maps")).forEach(u => {
       let host = u; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch (_) {}
       links.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${ico("i-link")}Tham khảo: ${esc(host)}${ico("i-ext", "ico--sm")}</a>`);
     });
@@ -437,7 +439,7 @@
       <h1>${ico("i-book", "ico--lg")}Cẩm nang du lịch Hòn Sơn</h1><p>Kinh nghiệm, lịch trình, ẩm thực và câu chuyện trên đảo.</p></div></section>
     <div class="container section"><div class="grid">${POSTS.map(p => postCard(p)).join("")}</div>
       ${(window.MEDIA_LINKS || []).length ? `<div class="section" style="padding-bottom:0">${sectionHead("Nguồn khác", "Bài viết và video về Hòn Sơn", "Website, blog và kênh video từ danh bạ (liên kết chưa được kiểm tra lại).")}
-      <div class="cats">${window.MEDIA_LINKS.map(m => `<a class="cat" href="${esc(m.url)}" target="_blank" rel="noopener">${ico(/youtube/.test(m.url) ? "i-ext" : "i-link")}<span><b>${esc(m.name)}</b><small>${esc((m.url || "").replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</small></span></a>`).join("")}</div></div>` : ""}
+      <div class="cats">${window.MEDIA_LINKS.filter(m => safeUrl(m.url)).map(m => `<a class="cat" href="${esc(m.url)}" target="_blank" rel="noopener">${ico(/youtube/.test(m.url) ? "i-ext" : "i-link")}<span><b>${esc(m.name)}</b><small>${esc((m.url || "").replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</small></span></a>`).join("")}</div></div>` : ""}
     </div>`;
   function blogPost(slug) {
     const p = POSTS.find(x => x.slug === slug); if (!p) return notFound();
@@ -465,17 +467,17 @@
           <p class="muted">Sau khi xác minh, cơ sở của bạn được cập nhật nhãn nguồn trên web.</p>
           <ul><li>Hiển thị trong danh mục</li><li>Nút gọi / Zalo trực tiếp cho khách</li><li>Được giới thiệu trong cẩm nang</li></ul></div>
         <form class="form" id="partner-form">
-          <label>Tên cơ sở *<input class="input" name="name" required autocomplete="organization"></label>
+          <label>Tên cơ sở *<input class="input" name="name" required maxlength="120" autocomplete="organization"></label>
           <div class="form__row">
             <label>Loại hình *<select class="select" name="cat" required>${CATS.map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select></label>
             <label>Khu vực<select class="select" name="area">${AREAS.map(a => `<option>${esc(a)}</option>`).join("")}</select></label>
           </div>
           <div class="form__row">
-            <label>Người liên hệ *<input class="input" name="contact" required autocomplete="name"></label>
+            <label>Người liên hệ *<input class="input" name="contact" required maxlength="80" autocomplete="name"></label>
             <label>Số điện thoại / Zalo *<input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{9,15}"></label>
           </div>
           <label>Gói đăng ký<select class="select" name="plan">${window.PLANS.map(p => `<option>${esc(p.name)}</option>`).join("")}</select></label>
-          <label>Giới thiệu ngắn<textarea class="input" name="note" rows="3"></textarea></label>
+          <label>Giới thiệu ngắn<textarea class="input" name="note" rows="3" maxlength="1000"></textarea></label>
           <button class="btn btn--primary" type="submit">Gửi đăng ký</button>
           <small class="muted">Hiện form chỉ lưu trên trình duyệt của bạn và sao chép nội dung để bạn ${CONTACT_OK ? "dán gửi qua Zalo cho chúng tôi" : "gửi cho chúng tôi khi kênh liên hệ được công bố"}. Kênh nhận đăng ký tự động đang được thiết lập.</small>
         </form>
@@ -490,8 +492,8 @@
     $("#partner-form").addEventListener("submit", async e => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target)); data.time = new Date().toISOString();
-      const all = JSON.parse(localStorage.getItem("honson_partners") || "[]"); all.push(data);
-      localStorage.setItem("honson_partners", JSON.stringify(all));
+      // Bảo mật (L2): chỉ giữ bản đăng ký gần nhất trong phiên trình duyệt, không lưu lâu dài trên máy
+      try { sessionStorage.setItem("honson_partner_last", JSON.stringify(data)); } catch (_) {}
       const text = `Đăng ký gian hàng Hòn Sơn Travel: ${data.name} (${(catBy[data.cat] || {}).name || data.cat}, ${data.area || ""}). Liên hệ: ${data.contact}, ${data.phone}. Gói: ${data.plan}. ${data.note || ""}`;
       const copied = await copyText(text);
       e.target.reset();
@@ -516,9 +518,9 @@
       </div>
       <form class="form" id="contact-form">
         <h2 style="font-size:var(--fs-5)">Soạn lời nhắn</h2>
-        <div class="form__row"><label>Họ tên *<input class="input" name="name" required autocomplete="name"></label><label>Số điện thoại *<input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label></div>
-        <div class="form__row"><label>Ngày dự kiến<input class="input" name="date" type="date"></label><label>Số người<input class="input" name="people" type="number" min="1" value="2" inputmode="numeric"></label></div>
-        <label>Bạn cần hỗ trợ gì?<textarea class="input" name="msg" rows="4" placeholder="VD: Tư vấn homestay gần Bãi Bàng cho 4 người…"></textarea></label>
+        <div class="form__row"><label>Họ tên *<input class="input" name="name" required maxlength="80" autocomplete="name"></label><label>Số điện thoại *<input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{9,15}"></label></div>
+        <div class="form__row"><label>Ngày dự kiến<input class="input" name="date" type="date"></label><label>Số người<input class="input" name="people" type="number" min="1" max="200" value="2" inputmode="numeric"></label></div>
+        <label>Bạn cần hỗ trợ gì?<textarea class="input" name="msg" rows="4" maxlength="1000" placeholder="VD: Tư vấn homestay gần Bãi Bàng cho 4 người…"></textarea></label>
         <button class="btn btn--primary" type="submit">${CONTACT_OK ? "Sao chép và mở Zalo" : "Sao chép lời nhắn"}</button>
         <small class="muted">Form không tự gửi đi: nội dung được sao chép để bạn dán vào Zalo${CONTACT_OK ? "" : " khi kênh liên hệ được công bố"}.</small>
       </form>
@@ -641,10 +643,11 @@
     $("#nav-cats").innerHTML = CATS.map(c => `<a href="#/danh-muc/${c.slug}">${catIco(c.slug)}${esc(c.name)}<small>${countIn(c.slug)}</small></a>`).join("")
       + `<a href="#/khu-vuc">${ico("i-pin")}Theo khu vực<small>${AG.length}</small></a>`;
     $("#footer-cats").innerHTML = CATS.map(c => `<li><a href="#/danh-muc/${c.slug}">${esc(c.name)}</a></li>`).join("");
-    const socials = [["Facebook", S.facebook], ["TikTok", S.tiktok], ["YouTube", S.youtube]].filter(x => realLink(x[1]));
+    const socials = [["Facebook", S.facebook], ["TikTok", S.tiktok], ["YouTube", S.youtube]].filter(x => realLink(x[1]) && safeUrl(x[1]));
     $("#footer-contact").innerHTML = (CONTACT_OK ? `<li><a href="${tel}">${esc(S.hotline)}</a></li><li><a href="${zaloUrl(S.zalo)}" target="_blank" rel="noopener">Zalo ${esc(S.zalo)}</a></li><li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>` : `<li>Hotline và Zalo đang được cập nhật</li>`)
       + `<li>${esc(S.address)}</li>` + socials.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></li>`).join("");
     setFavs(getFavs());
+    try { localStorage.removeItem("honson_partners"); } catch (_) {} // xoá dữ liệu form đối tác cũ (L2)
 
     $("#burger").addEventListener("click", () => {
       const open = !$("#nav").classList.contains("open");
