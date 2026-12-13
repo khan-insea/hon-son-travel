@@ -44,7 +44,10 @@
     { key: "dich-vu", name: "Đi lại và trải nghiệm", desc: "Tàu cao tốc, thuê xe, lặn ngắm san hô, tour." }
   ];
   const countIn = slug => L.filter(x => x.cat === slug).length;
-  const pageUrl = hash => location.origin + location.pathname + hash;
+  // URL thật (trang tĩnh cho SEO) của địa điểm, dùng khi chia sẻ
+  const listingUrl = id => location.origin + "/dia-diem/" + id + "/";
+  // Trang tĩnh /dia-diem/<id>/, /danh-muc/<slug>/, /blog/... mở đúng nội dung khi chưa có #/
+  const pathRoute = () => { const p = location.pathname.replace(/\/+$/, ""); return /^\/(dia-diem|danh-muc|blog)(\/|$)/.test(p) ? p : ""; };
 
   /* ---------- Tiêu đề và mô tả trang ---------- */
   const DEFAULT_DESC = $('meta[name="description"]').getAttribute("content");
@@ -325,7 +328,8 @@
   function bindDetail() {
     const s = $("#share");
     s && s.addEventListener("click", async () => {
-      const url = location.href;
+      const id = (location.hash.replace(/^#/, "") || pathRoute()).split("?")[0].split("/")[2];
+      const url = id ? listingUrl(id) : location.href;
       try { if (navigator.share) await navigator.share({ title: document.title, url }); else if (await copyText(url)) toast("Đã sao chép liên kết"); } catch (_) {}
     });
     const m = $("#load-map");
@@ -452,7 +456,7 @@
   }
   function bindFavorites() {
     const items = () => L.filter(x => getFavs().includes(x.id));
-    const text = () => `Chuyến đi Hòn Sơn của tôi (${S.name}):\n` + items().map(x => `• ${x.name}${x.area ? " (" + x.area + ")" : ""}${x.phone ? " – " + phoneFmt(x.phone) : ""}\n  ${pageUrl("#/dia-diem/" + x.id)}`).join("\n");
+    const text = () => `Chuyến đi Hòn Sơn của tôi (${S.name}):\n` + items().map(x => `• ${x.name}${x.area ? " (" + x.area + ")" : ""}${x.phone ? " – " + phoneFmt(x.phone) : ""}\n  ${listingUrl(x.id)}`).join("\n");
     const sh = $("#trip-share");
     if (!sh) return;
     sh.addEventListener("click", async () => {
@@ -472,7 +476,7 @@
   /* ---------- Router ---------- */
   let firstRoute = true;
   function route() {
-    const raw = location.hash.replace(/^#/, "") || "/";
+    const raw = location.hash.replace(/^#/, "") || pathRoute() || "/";
     if (raw === "dang-ky" || raw === "app") return; // neo trong trang
     const [path, qs] = raw.split("?");
     const params = new URLSearchParams(qs || "");
