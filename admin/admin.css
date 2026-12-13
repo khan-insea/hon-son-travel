@@ -53,5 +53,20 @@ body.adm{background:var(--sand);min-height:100vh}
 .adm-checks .adm-dot{margin-top:.5em;flex:none}
 .adm-checks strong{display:block}
 .adm-checks span.adm-muted{font-size:var(--fs-2);overflow-wrap:anywhere}
+.adm-chart{display:flex;gap:2px;align-items:flex-end;height:140px;border-bottom:1px solid var(--line)}
+.adm-chart span{flex:1;background:var(--sea);border-radius:3px 3px 0 0;min-height:2px}
+.adm-chart span.is-zero{background:var(--line)}
+.adm-chart__axis{display:flex;justify-content:space-between;color:var(--muted);font-size:var(--fs-1);margin-top:var(--s-1)}
+.adm-grid--lists{margin-top:var(--s-4);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.adm-list{list-style:none;margin:0;padding:0}
+.adm-list li{display:flex;justify-content:space-between;gap:var(--s-3);padding:var(--s-2) 0;border-top:1px solid var(--line);font-size:var(--fs-2)}
+.adm-list li:first-child{border-top:0}
+.adm-list span:first-child{overflow-wrap:anywhere}
+.adm-list span:last-child{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+.adm-card--table{overflow-x:auto;padding:var(--s-3) var(--s-4)}
+.adm-table{width:100%;border-collapse:collapse;font-size:var(--fs-2);min-width:560px}
+.adm-table th,.adm-table td{text-align:left;padding:var(--s-3) var(--s-2);border-top:1px solid var(--line);vertical-align:middle}
+.adm-table thead th{border-top:0;color:var(--muted);font-weight:600}
+.adm-score{display:inline-block;min-width:2.6em;text-align:center;padding:2px var(--s-2);border-radius:var(--r-pill);font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:480px){.adm-top__title{font-size:var(--fs-6)}.adm-tile__value{font-size:var(--fs-6)}.adm-bars{gap:2px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

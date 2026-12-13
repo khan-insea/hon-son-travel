@@ -61,8 +61,9 @@
   /* ---------- Tình trạng hoạt động ---------- */
   function tile(label, value, sub, state) {
     var t = el("div", "adm-tile");
-    var l = el("p", "adm-tile__label"); var dot = el("span", "adm-dot " + (state ? "is-" + state : "")); dot.setAttribute("aria-hidden", "true");
-    l.appendChild(dot); l.appendChild(document.createTextNode(label));
+    var l = el("p", "adm-tile__label");
+    if (state) { var dot = el("span", "adm-dot is-" + state); dot.setAttribute("aria-hidden", "true"); l.appendChild(dot); }
+    l.appendChild(document.createTextNode(label));
     t.appendChild(l); t.appendChild(el("p", "adm-tile__value", value)); if (sub) t.appendChild(el("p", "adm-tile__sub", sub));
     return t;
   }
@@ -149,6 +150,84 @@
     var pill = $("sec-pill"); pill.className = "adm-pill is-" + worst; pill.textContent = worst === "ok" ? "Tốt" : worst === "warn" ? "Cần xem" : "Có vấn đề";
   }
 
+  /* ---------- Lượt truy cập ---------- */
+  var nf = new Intl.NumberFormat("vi-VN");
+  var COUNTRY = { VN: "Việt Nam", US: "Mỹ", SG: "Singapore", KR: "Hàn Quốc", JP: "Nhật Bản", CN: "Trung Quốc", TW: "Đài Loan", TH: "Thái Lan", KH: "Campuchia", AU: "Úc", DE: "Đức", FR: "Pháp", GB: "Anh" };
+  var DEVICE = { mobile: "Điện thoại", desktop: "Máy tính", tablet: "Máy tính bảng" };
+
+  function listCard(title, rows, nameFn) {
+    var c = el("div", "adm-card"); var h = el("div", "adm-card__head"); h.appendChild(el("h3", null, title)); c.appendChild(h);
+    var ul = el("ul", "adm-list");
+    if (!rows.length) ul.appendChild(el("li", "adm-muted", "Chưa có dữ liệu"));
+    rows.forEach(function (r) { var li = el("li"); li.appendChild(el("span", null, nameFn ? nameFn(r.name) : r.name)); li.appendChild(el("span", null, nf.format(r.pageviews))); ul.appendChild(li); });
+    c.appendChild(ul); return c;
+  }
+
+  function renderTraffic(a) {
+    var tiles = $("traffic-tiles"), lists = $("traffic-lists"), chart = $("traffic-chart");
+    tiles.textContent = ""; lists.textContent = ""; chart.textContent = "";
+    var pill = $("traffic-pill");
+    if (!a.ok) {
+      pill.className = "adm-pill is-warn"; pill.textContent = "Chưa kết nối";
+      $("traffic-note").textContent = a.reason || "";
+      return;
+    }
+    pill.className = "adm-pill is-ok"; pill.textContent = a.days + " ngày qua";
+    $("traffic-note").textContent = "Nguồn: Vercel Web Analytics (không dùng cookie). Gói miễn phí giữ dữ liệu 1 tháng, chưa đếm được lượt bấm Gọi/Zalo.";
+    var top = a.pages[0];
+    tiles.appendChild(tile("Lượt xem trang", nf.format(a.pageviews), "trong " + a.days + " ngày", null));
+    tiles.appendChild(tile("Khách", nf.format(a.visitors), a.visitors ? (a.pageviews / a.visitors).toFixed(1).replace(".", ",") + " trang mỗi khách" : "", null));
+    var mobile = a.devices.filter(function (d) { return d.name === "mobile"; })[0];
+    var devTotal = a.devices.reduce(function (s, d) { return s + d.pageviews; }, 0);
+    tiles.appendChild(tile("Xem bằng điện thoại", devTotal ? Math.round((mobile ? mobile.pageviews : 0) / devTotal * 100) + "%" : "–", "tỉ lệ lượt xem", null));
+    tiles.appendChild(tile("Trang xem nhiều nhất", top ? nf.format(top.pageviews) : "–", top ? top.name : "", null));
+
+    var max = a.daily.reduce(function (m, d) { return Math.max(m, d.pageviews); }, 0);
+    a.daily.forEach(function (d) {
+      var b = el("span", d.pageviews ? "" : "is-zero");
+      b.style.height = max ? Math.max(2, Math.round(d.pageviews / max * 100)) + "%" : "2px";
+      b.title = new Date(d.day + "T00:00:00").toLocaleDateString("vi-VN") + ": " + nf.format(d.pageviews) + " lượt xem, " + nf.format(d.visitors) + " khách";
+      chart.appendChild(b);
+    });
+    chart.setAttribute("aria-label", "Lượt xem theo ngày, cao nhất " + nf.format(max) + " lượt một ngày");
+    var dfmt = function (x) { return x ? new Date(x + "T00:00:00").toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : ""; };
+    $("chart-from").textContent = dfmt(a.daily[0] && a.daily[0].day); $("chart-to").textContent = dfmt(a.daily.length && a.daily[a.daily.length - 1].day);
+
+    lists.appendChild(listCard("Trang được xem nhiều", a.pages));
+    lists.appendChild(listCard("Khách đến từ", a.referrers, function (n) { return n === "(không rõ)" || n === "" ? "Gõ trực tiếp / không rõ" : n; }));
+    lists.appendChild(listCard("Quốc gia", a.countries, function (n) { return COUNTRY[n] || n; }));
+    lists.appendChild(listCard("Thiết bị", a.devices, function (n) { return DEVICE[n] || n; }));
+  }
+
+  /* ---------- Tốc độ ---------- */
+  function scoreCell(v) {
+    var td = el("td");
+    if (v == null) { td.textContent = "–"; return td; }
+    td.appendChild(el("span", "adm-score " + (v >= 90 ? "is-ok" : v >= 50 ? "is-warn" : "is-bad"), String(v)));
+    return td;
+  }
+
+  function renderSpeed(sp) {
+    var body = $("speed-rows"); body.textContent = "";
+    var worst = "ok", fails = [];
+    sp.results.forEach(function (r) {
+      var tr = el("tr"); var th = el("th", null, r.label + " · " + (r.strategy === "mobile" ? "điện thoại" : "máy tính")); th.scope = "row"; tr.appendChild(th);
+      if (!r.ok) { var td = el("td", "adm-muted", r.reason); td.colSpan = 6; tr.appendChild(td); fails.push(r.reason); worst = "warn"; body.appendChild(tr); return; }
+      ["performance", "accessibility", "bestPractices", "seo"].forEach(function (k) {
+        tr.appendChild(scoreCell(r.scores[k]));
+        if (r.scores[k] != null && r.scores[k] < 90 && worst === "ok") worst = "warn";
+        if (r.scores[k] != null && r.scores[k] < 50) worst = "bad";
+      });
+      var lcp = r.field && r.field.lcpMs != null ? r.field.lcpMs : r.lab.lcpMs, cls = r.field && r.field.cls != null ? r.field.cls : r.lab.cls;
+      tr.appendChild(el("td", null, lcp != null ? (lcp / 1000).toFixed(1).replace(".", ",") + " s" : "–"));
+      tr.appendChild(el("td", null, cls != null ? cls.toFixed(2).replace(".", ",") : "–"));
+      body.appendChild(tr);
+    });
+    var okOne = sp.results.filter(function (r) { return r.ok; })[0];
+    $("speed-note").textContent = okOne ? "Đo lúc " + fmtTime(okOne.at) + ", kết quả giữ 6 giờ. Mục tiêu: mỗi điểm từ 90 trở lên, LCP dưới 2,5 s, CLS dưới 0,1." : (fails[0] || "Chưa đo được.");
+    var pill = $("speed-pill"); pill.className = "adm-pill is-" + (okOne ? worst : "warn"); pill.textContent = !okOne ? "Chưa đo được" : worst === "ok" ? "Tốt" : worst === "warn" ? "Cần cải thiện" : "Chậm";
+  }
+
   /* ---------- Tải dữ liệu ---------- */
   async function load() {
     $("refresh").disabled = true;
@@ -161,6 +240,9 @@
       renderHealth(h.body);
       var s = await api("/api/admin/security");
       if (s.status === 200) renderSecurity(s.body);
+      var a = await api("/api/admin/analytics");
+      if (a.status === 200) renderTraffic(a.body);
+      loadSpeed();
       var notes = [];
       if (h.body.uptime && !h.body.uptime.ok && /GITHUB_TOKEN/.test(h.body.uptime.reason || "")) notes.push("Chưa kết nối GitHub: thêm GITHUB_TOKEN (chỉ đọc) trên Vercel để xem uptime, deploy và bảo mật.");
       $("notice").hidden = !notes.length; $("notice").textContent = notes.join(" ");
@@ -168,6 +250,14 @@
     } catch (_) {
       $("loading").hidden = false; $("loading").textContent = "Không tải được dữ liệu. Bấm Làm mới để thử lại.";
     } finally { $("refresh").disabled = false; }
+  }
+
+  var speedLoading = false;
+  async function loadSpeed() {
+    if (speedLoading) return; speedLoading = true;
+    try { var sp = await api("/api/admin/speed"); if (sp.status === 200) renderSpeed(sp.body); else $("speed-note").textContent = "Không đo được (mã " + sp.status + ")."; }
+    catch (_) { $("speed-note").textContent = "Không đo được, bấm Làm mới để thử lại."; }
+    speedLoading = false;
   }
 
   load();
