@@ -228,6 +228,87 @@
     var pill = $("speed-pill"); pill.className = "adm-pill is-" + (okOne ? worst : "warn"); pill.textContent = !okOne ? "Chưa đo được" : worst === "ok" ? "Tốt" : worst === "warn" ? "Cần cải thiện" : "Chậm";
   }
 
+  /* ---------- SEO ---------- */
+  var VERDICT = { PASS: ["ok", "Đã lập chỉ mục"], NEUTRAL: ["warn", "Chưa lập chỉ mục"], PARTIAL: ["warn", "Lập chỉ mục một phần"], FAIL: ["bad", "Lỗi lập chỉ mục"], VERDICT_UNSPECIFIED: ["warn", "Google chưa biết trang này"] };
+  function pct(x) { return (x * 100).toFixed(1).replace(".", ",") + "%"; }
+  function delta(now, before, lowerIsBetter) {
+    if (!before) return "";
+    var d = (now - before) / before * 100; if (!isFinite(d)) return "";
+    var up = d >= 0; var good = lowerIsBetter ? !up : up;
+    return (up ? "▲ " : "▼ ") + Math.abs(d).toFixed(0) + "% so với 28 ngày trước" + (Math.abs(d) >= 1 ? (good ? " (tốt)" : " (giảm)") : "");
+  }
+
+  function seoList(title, rows, isQuery) {
+    var c = el("div", "adm-card"); var h = el("div", "adm-card__head"); h.appendChild(el("h3", null, title)); c.appendChild(h);
+    var ul = el("ul", "adm-list");
+    if (!rows.length) ul.appendChild(el("li", "adm-muted", "Chưa có dữ liệu"));
+    rows.forEach(function (r) {
+      var li = el("li", "adm-list__stack"); li.appendChild(el("span", null, r.key));
+      li.appendChild(el("span", "adm-muted", nf.format(r.clicks) + " lượt bấm · " + nf.format(r.impressions) + " hiển thị · vị trí " + (r.position || 0).toFixed(1).replace(".", ",")));
+      ul.appendChild(li);
+    });
+    c.appendChild(ul); return c;
+  }
+
+  function renderSeo(d) {
+    var g = d.gsc || {}, o = d.onpage || {};
+    var tiles = $("seo-tiles"), lists = $("seo-lists"); tiles.textContent = ""; lists.textContent = "";
+    var pill = $("seo-pill"), state = "ok";
+    if (!g.ok) {
+      state = "warn"; $("seo-note").textContent = "Search Console: " + (g.reason || "chưa kết nối.");
+      $("seo-chart-card").hidden = true;
+    } else {
+      $("seo-note").textContent = "Nguồn: Google Search Console, " + g.from.split("-").reverse().join("/") + " đến " + g.to.split("-").reverse().join("/") + " (Google cập nhật chậm khoảng 2 ngày).";
+      var T = g.totals, P = g.previous;
+      tiles.appendChild(tile("Lượt bấm từ Google", nf.format(T.clicks), delta(T.clicks, P.clicks), null));
+      tiles.appendChild(tile("Lượt hiển thị", nf.format(T.impressions), delta(T.impressions, P.impressions), null));
+      tiles.appendChild(tile("Tỉ lệ bấm (CTR)", T.impressions ? pct(T.ctr) : "–", "lượt bấm / lượt hiển thị", null));
+      tiles.appendChild(tile("Vị trí trung bình", T.position ? T.position.toFixed(1).replace(".", ",") : "–", T.position && P.position ? delta(T.position, P.position, true) : "càng nhỏ càng tốt", null));
+
+      $("seo-chart-card").hidden = false;
+      var chart = $("seo-chart"); chart.textContent = "";
+      var max = g.daily.reduce(function (m, x) { return Math.max(m, x.clicks); }, 0);
+      g.daily.forEach(function (x) {
+        var b = el("span", x.clicks ? "" : "is-zero"); b.style.height = max ? Math.max(2, Math.round(x.clicks / max * 100)) + "%" : "2px";
+        b.title = x.day.split("-").reverse().join("/") + ": " + nf.format(x.clicks) + " lượt bấm, " + nf.format(x.impressions) + " lượt hiển thị";
+        chart.appendChild(b);
+      });
+      chart.setAttribute("aria-label", "Lượt bấm từ Google theo ngày, cao nhất " + nf.format(max));
+      $("seo-from").textContent = g.daily.length ? g.daily[0].day.split("-").reverse().slice(0, 2).join("-") : "";
+      $("seo-to").textContent = g.daily.length ? g.daily[g.daily.length - 1].day.split("-").reverse().slice(0, 2).join("-") : "";
+
+      lists.appendChild(seoList("Từ khoá khách tìm", g.queries, true));
+      lists.appendChild(seoList("Trang hiện trên Google", g.pages));
+
+      var c = el("div", "adm-card"); var h = el("div", "adm-card__head"); h.appendChild(el("h3", null, "Sitemap và lập chỉ mục")); c.appendChild(h);
+      var ul = el("ul", "adm-checks");
+      if (!g.sitemaps.length) { ul.appendChild(check(state = "warn", "Chưa nộp sitemap", "Vào Search Console > Sitemaps, nhập sitemap.xml rồi bấm Gửi.")); }
+      g.sitemaps.forEach(function (s) {
+        var st = s.errors ? "bad" : s.warnings || s.pending ? "warn" : "ok"; if (st !== "ok") state = st === "bad" ? "bad" : state === "bad" ? "bad" : "warn";
+        ul.appendChild(check(st, s.path, nf.format(s.submitted) + " URL đã gửi · Google đọc " + (s.lastDownloaded ? ago(s.lastDownloaded) : "chưa đọc") + (s.errors ? " · " + s.errors + " lỗi" : "") + (s.warnings ? " · " + s.warnings + " cảnh báo" : "")));
+      });
+      g.inspections.forEach(function (x) {
+        if (x.error) { ul.appendChild(check("warn", x.path, x.error)); return; }
+        var v = VERDICT[x.verdict] || ["warn", x.verdict];
+        ul.appendChild(check(v[0], x.path + ": " + v[1], (x.coverage || "") + (x.lastCrawl ? " · Google ghé " + ago(x.lastCrawl) : "")));
+      });
+      c.appendChild(ul); lists.appendChild(c);
+    }
+
+    var op = $("onpage-list"); op.textContent = "";
+    if (!o.ok) { $("onpage-note").textContent = o.reason || ""; }
+    else {
+      $("onpage-note").textContent = "Đã kiểm tra " + o.checked + "/" + o.sitemapUrls + " trang trong sitemap (title ≤ 60, description ≤ 160, canonical, h1, JSON-LD), lúc " + fmtTime(o.checkedAt) + ".";
+      if (!o.pages.length) op.appendChild(check("ok", "Không phát hiện lỗi", ""));
+      o.pages.forEach(function (p) {
+        var hard = p.issues.some(function (i) { return /thiếu|lỗi|trả mã|không tải/.test(i); });
+        if (hard) state = "bad"; else if (state === "ok") state = "warn";
+        op.appendChild(check(hard ? "bad" : "warn", p.path, p.issues.join(" · ")));
+      });
+    }
+    pill.className = "adm-pill is-" + state; pill.textContent = state === "ok" ? "Tốt" : state === "warn" ? "Cần xem" : "Có vấn đề";
+  }
+
   /* ---------- Tải dữ liệu ---------- */
   async function load() {
     $("refresh").disabled = true;
@@ -242,6 +323,7 @@
       if (s.status === 200) renderSecurity(s.body);
       var a = await api("/api/admin/analytics");
       if (a.status === 200) renderTraffic(a.body);
+      api("/api/admin/seo").then(function (r) { if (r.status === 200) renderSeo(r.body); else $("seo-note").textContent = "Không tải được (mã " + r.status + ")."; });
       loadSpeed();
       var notes = [];
       if (h.body.uptime && !h.body.uptime.ok && /GITHUB_TOKEN/.test(h.body.uptime.reason || "")) notes.push("Chưa kết nối GitHub: thêm GITHUB_TOKEN (chỉ đọc) trên Vercel để xem uptime, deploy và bảo mật.");

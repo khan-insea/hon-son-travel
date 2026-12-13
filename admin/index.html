@@ -96,10 +96,23 @@
         <p class="adm-muted adm-small">Điểm đo thử từ máy chủ Google. Số liệu từ người dùng thật xem ở <a href="https://vercel.com/khan-inseas-projects/hon-son-travel/speed-insights" target="_blank" rel="noopener noreferrer">Vercel Speed Insights</a>.</p>
       </section>
 
-      <section class="adm-sec" aria-labelledby="h-soon">
-        <h2 id="h-soon">Sắp có</h2>
-        <div class="adm-grid">
-          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">SEO</p><p class="adm-tile__sub">Giai đoạn 3: Google Search Console</p></div>
+      <section class="adm-sec" aria-labelledby="h-seo">
+        <div class="adm-sec__head">
+          <h2 id="h-seo">SEO trên Google</h2>
+          <span class="adm-pill" id="seo-pill"></span>
+        </div>
+        <p class="adm-muted adm-small" id="seo-note">Đang tải dữ liệu Search Console…</p>
+        <div class="adm-grid" id="seo-tiles"></div>
+        <div class="adm-card" id="seo-chart-card" hidden>
+          <div class="adm-card__head"><h3>Lượt bấm từ Google theo ngày</h3><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Mở Search Console</a></div>
+          <div class="adm-chart" id="seo-chart" role="img" aria-label="Chưa có dữ liệu"></div>
+          <div class="adm-chart__axis"><span id="seo-from"></span><span id="seo-to"></span></div>
+        </div>
+        <div class="adm-grid adm-grid--lists" id="seo-lists"></div>
+        <div class="adm-card">
+          <div class="adm-card__head"><h3>Kiểm tra on-page</h3></div>
+          <p class="adm-muted adm-small" id="onpage-note"></p>
+          <ul class="adm-checks" id="onpage-list"></ul>
         </div>
       </section>
     </div>

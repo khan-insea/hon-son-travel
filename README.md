@@ -66,11 +66,12 @@ node tools/build_static.js
 Link cũ dạng `#/...` vẫn hoạt động như trước.
 
 ## Admin Dashboard (`/admin/`)
-Trang quản trị có mật khẩu, gom tình trạng hoạt động, uptime, deploy, số địa điểm, bảo mật, lượt truy cập và tốc độ vào một nơi.
+Trang quản trị có mật khẩu, gom tình trạng hoạt động, uptime, deploy, số địa điểm, bảo mật, lượt truy cập, tốc độ và SEO vào một nơi.
 - Mã: `admin/` (giao diện), `api/admin/*` (Vercel Functions, Node, không thư viện ngoài), `.github/workflows/uptime.yml` (kiểm tra website mỗi 15 phút).
 - Biến môi trường cần đặt trong Vercel > Settings > Environment Variables (không bao giờ commit):
   - `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`: tạo bằng `node tools/hash_admin_password.js`.
   - `VERCEL_TOKEN`: token Vercel giới hạn team khan-inseas-projects, cho phần Lượt truy cập (Vercel Web Analytics API).
   - `PSI_API_KEY`: khoá Google Cloud chỉ cho PageSpeed Insights API, cho phần Tốc độ.
+  - `GSC_CREDENTIALS`: toàn bộ file JSON của service account Google, được thêm vào Search Console với quyền Restricted, cho phần SEO.
   - `GITHUB_TOKEN`: fine-grained token chỉ đọc cho repo này (Actions, Commit statuses, Contents, Administration, Dependabot alerts, Secret scanning alerts, Metadata: read).
 - Trang và API có `noindex`, không nằm trong sitemap; mọi `/api/admin/*` (trừ đăng nhập) bắt buộc cookie phiên ký HMAC.
