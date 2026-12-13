@@ -2,6 +2,7 @@
 /* Kiểm tra bảo mật và toàn vẹn dữ liệu cho Hòn Sơn Travel (chỉ dùng thư viện chuẩn của Node, không dùng mạng).
    Chạy: node tools/security_check.js            -> kiểm tra, thoát mã 1 nếu có lỗi
          node tools/security_check.js --update-skills-lock  -> ghi lại .claude/skills.lock.json sau khi đã duyệt skill
+         thêm --prune                                     -> xoá khỏi khoá các skill đã gỡ khỏi repo
    Dùng trong GitHub Actions (.github/workflows/security.yml) và chạy tay trước khi mở PR. */
 "use strict";
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
@@ -89,7 +90,7 @@ if (fs.existsSync(SK)) {
   const dirs = fs.readdirSync(SK, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(SK, e.name, "SKILL.md"))).map(e => e.name).sort();
   const now = Object.fromEntries(dirs.map(d => [d, hashDir(path.join(SK, d))]));
   if (process.argv.includes("--update-skills-lock")) {
-    const old = fs.existsSync(LOCK) ? JSON.parse(fs.readFileSync(LOCK, "utf8")).skills || {} : {};
+    const old = process.argv.includes("--prune") ? {} : fs.existsSync(LOCK) ? JSON.parse(fs.readFileSync(LOCK, "utf8")).skills || {} : {};
     fs.writeFileSync(LOCK, JSON.stringify({ note: "SHA-256 của từng thư mục skill đã được duyệt. Chỉ cập nhật sau khi kiểm tra bằng skill-supply-chain-audit.", skills: { ...old, ...now } }, null, 1) + "\n");
     console.log(`Đã ghi khoá cho ${dirs.length} skill vào .claude/skills.lock.json`);
   }

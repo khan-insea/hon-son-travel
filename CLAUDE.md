@@ -24,7 +24,7 @@ Ba trụ cột, theo thứ tự ưu tiên khi phải chọn:
 3. **Premium Editorial Design**: typography rõ thứ bậc, ảnh lớn chất lượng thật, bố cục kiểu tạp chí du lịch; tránh vẻ template rẻ tiền và hiệu ứng thừa.
 
 ## Skill Routing
-Có 96 skill trong `.claude/skills/` (90 skill chung + 6 skill bảo mật, xem mục Security Skill Routing). **Không dùng tất cả cùng lúc.** Với mỗi yêu cầu:
+Có 82 skill trong `.claude/skills/` (76 skill chung + 6 skill bảo mật, xem mục Security Skill Routing). 14 skill không hợp với website tĩnh đã được gỡ ngày 13/12/2026 (xem `.claude/skills/README.md`). **Không dùng tất cả cùng lúc.** Với mỗi yêu cầu:
 1. Xác định yêu cầu thuộc nhóm nào trong bảng dưới (có thể 1–2 nhóm).
 2. Dùng **1 skill chính** của nhóm; thêm tối đa **2 skill bổ trợ** khi thật sự cần. Tổng cộng không quá 3 skill cho một yêu cầu.
 3. Đọc file rule của nhóm trước khi làm.
@@ -80,14 +80,11 @@ Có 96 skill trong `.claude/skills/` (90 skill chung + 6 skill bảo mật, xem 
 ### Chỉ khi được yêu cầu đích danh
 - `design-taste-frontend`: có hook tự chạy Node + Chrome khi kết thúc lượt; nặng, chỉ dùng khi chủ dự án gọi tên.
 - `canvas-design`, `algorithmic-art`, `theme-factory`, `slack-gif-creator`: tạo tác phẩm/ảnh riêng, không áp vào website.
-- `web-artifacts-builder`, `mcp-builder`, `claude-api`: công cụ cho nhà phát triển, không liên quan website.
 - `academy-guide`, `discernment-nudge`: hướng dẫn chung về Claude.
 
 ### Không dùng cho dự án này
-- `brand-guidelines`: là nhận diện thương hiệu **Anthropic**, xung đột với thương hiệu Hòn Sơn Travel.
-- `ui-styling`: dựa trên shadcn/ui + Tailwind; website dùng CSS thuần.
-- `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-view-transitions`, `vercel-react-native-skills`: dành cho React/Next.js/React Native; website không dùng React.
-- `aso`, `paywalls`, `churn-prevention`, `revops`, `onboarding`: dành cho ứng dụng di động và SaaS. (`prospecting` và `cold-email` chỉ dùng để tìm, liên hệ đối tác địa phương.)
+- Các skill dành cho React/Next.js, shadcn/Tailwind, ứng dụng di động/SaaS và thương hiệu Anthropic đã được gỡ khỏi repo. Nếu Claude có sẵn skill cùng tên (ví dụ `claude-api`, `brand-guidelines`), không dùng cho website này.
+- `prospecting` và `cold-email` chỉ dùng để tìm, liên hệ đối tác địa phương.
 
 ### Khi các skill mâu thuẫn
 Thứ tự ưu tiên: **yêu cầu của chủ dự án > CLAUDE.md > `.claude/rules/*` > skill chính > skill bổ trợ**. Chi tiết xử lý trùng lặp hướng dẫn thiết kế nằm trong `.claude/rules/ui-ux.md`.

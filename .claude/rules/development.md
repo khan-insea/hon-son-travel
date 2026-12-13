@@ -14,7 +14,7 @@
   `node -e "global.window=globalThis;eval(require('fs').readFileSync('assets/js/directory.js','utf8'));const L=window.LISTINGS;console.log(L.length,new Set(L.map(x=>x.id)).size)"`
   Hai số in ra phải bằng nhau và bằng **171** (hoặc đúng con số chủ dự án yêu cầu); số thứ hai là số `id` không trùng.
 - Không xoá địa điểm "Cần xác minh"; chỉ cập nhật khi có nguồn.
-- Trước khi mở PR: chạy `node tools/security_check.js` (dữ liệu, link, secret, security headers, khoá SHA-256 của skill). GitHub Actions `security-check` chạy lại script này trên mỗi PR. Thêm hoặc cập nhật skill: kiểm tra bằng `skill-supply-chain-audit`, rồi chạy `node tools/security_check.js --update-skills-lock`.
+- Trước khi mở PR: chạy `node tools/security_check.js` (dữ liệu, link, secret, security headers, khoá SHA-256 của skill). GitHub Actions `security-check` chạy lại script này trên mỗi PR. Thêm hoặc cập nhật skill: kiểm tra bằng `skill-supply-chain-audit`, rồi chạy `node tools/security_check.js --update-skills-lock` (gỡ skill thì thêm `--prune`).
 
 ## Git và deploy
 - `main` = **production** (Vercel tự deploy). Không push, merge, force-push vào `main` khi chưa được duyệt rõ ràng trong lần làm việc đó.
