@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hon-son-travel.vercel.app/</loc><lastmod>2026-12-13</lastmod><priority>1.0</priority></url>
   <url><loc>https://hon-son-travel.vercel.app/blog/</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hon-son-travel.vercel.app/khu-vuc/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://hon-son-travel.vercel.app/danh-muc/checkin/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://hon-son-travel.vercel.app/danh-muc/homestay/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://hon-son-travel.vercel.app/danh-muc/khach-san/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>

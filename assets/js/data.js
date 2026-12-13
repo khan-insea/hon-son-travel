@@ -141,3 +141,15 @@ window.PLANS = [
   { name: "Nổi bật", price: "299.000đ/tháng", featured: true, features: ["Nhãn HOT & ưu tiên đầu danh mục", "Album tới 10 ảnh", "Xuất hiện trang chủ", "Nút gọi / Zalo trực tiếp"] },
   { name: "Đối tác chiến lược", price: "Liên hệ", features: ["Bài blog giới thiệu riêng", "Quảng bá trên mạng xã hội", "Nhận đặt chỗ qua web", "Báo cáo lượt xem"] }
 ];
+
+/* Khu vực trên đảo (trang #/khu-vuc). "match": địa điểm có trường area chứa chuỗi này thuộc khu vực.
+   "spot": id địa điểm check-in đại diện (lấy mô tả và link bản đồ). Chưa có toạ độ đã xác minh. */
+window.AREA_GUIDE = [
+  { key: "bai-nha", name: "Bãi Nhà", spot: "bai-nha", match: ["Bãi Nhà"] },
+  { key: "bai-bac", name: "Bãi Bấc", spot: "bai-bac", match: ["Bãi Bấc"] },
+  { key: "bai-gieng", name: "Bãi Giếng", spot: "bai-giuong", match: ["Bãi Giếng"] },
+  { key: "bai-bang", name: "Bãi Bàng", spot: "bai-bang", match: ["Bãi Bàng"] },
+  { key: "bai-xep", name: "Bãi Xếp", spot: "bai-xep", match: ["Bãi Xếp"] },
+  { key: "bai-thien-tue", name: "Bãi Thiên Tuế", spot: "bai-thien-tue", match: ["Bãi Thiên Tuế"] },
+  { key: "ma-thien-lanh", name: "Núi Ma Thiên Lãnh", spot: "dinh-ma-thien-lanh", match: ["Ma Thiên Lãnh"] }
+];

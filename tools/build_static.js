@@ -21,6 +21,7 @@ for (const f of ["assets/js/data.js", "assets/js/directory.js"]) {
   (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
 }
 const { SITE: S, CATEGORIES: CATS, LISTINGS: L, POSTS } = window;
+const AG = window.AREA_GUIDE || [];
 const catBy = Object.fromEntries(CATS.map(c => [c.slug, c]));
 const SHELL = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
@@ -47,9 +48,14 @@ const postPath = slug => `/blog/${slug}/`;
 const realHref = h => {
   const m = h.match(/^#\/(dia-diem|danh-muc|blog)(?:\/([a-z0-9-]+))?$/);
   if (m && m[1] === "blog" && !m[2]) return "/blog/";
+  if (/^#\/khu-vuc(\?|$)/.test(h)) return "/khu-vuc/";
   if (m && m[2] && (m[1] !== "dia-diem" || L.some(x => x.id === m[2]))) return `/${m[1]}/${m[2]}/`;
   return "/" + h;
 };
+// Khu vực (giống app.js): theo trường area, bỏ địa điểm ngoài đảo
+const OFF_ISLAND = /Rạch Giá|Cần Thơ|Long Xuyên|TP\.HCM|Ngọc Chúc|Nam Du|Tiên Hải/;
+const hubOf = it => it.area && !OFF_ISLAND.test(it.area) ? AG.find(h => h.match.some(m => it.area.includes(m))) : null;
+const inHub = h => L.filter(x => hubOf(x) === h && x.id !== h.spot).sort(byRank);
 const linkify = html => html.replace(/href="(#\/[^"]*)"/g, (_, h) => `href="${realHref(h)}"`);
 
 /* ---------- Khung trang dùng chung (lấy từ index.html) ---------- */
@@ -110,6 +116,7 @@ function listingPage(it) {
   const title = `${it.name}, Hòn Sơn | ${S.name}`;
   const desc = `${it.type || c.name}${it.area ? " tại " + it.area : ""}, đảo Hòn Sơn. ${s[0]}.${it.phone ? " Hotline " + phoneFmt(it.phone) + "." : ""}`.slice(0, 160);
   const rel = L.filter(x => x.cat === it.cat && x.id !== it.id).sort(byRank).slice(0, 12);
+  const hub = hubOf(it), near = hub ? inHub(hub).filter(x => x.id !== it.id && x.cat !== it.cat).slice(0, 8) : [];
   const links = [];
   if (it.website) links.push(`<li><a href="${esc(it.website)}" rel="noopener">Website chính thức</a></li>`);
   if (it.booking) links.push(`<li><a href="${esc(it.booking)}" rel="noopener">Đặt trực tiếp</a></li>`);
@@ -130,6 +137,7 @@ function listingPage(it) {
       <ul>${links.join("")}</ul>
       <p class="notice"><span><b>${s[0]}.</b> ${s[1]}${it.note ? ` Ghi chú: ${esc(it.note)}` : ""} Vui lòng liên hệ xác nhận trước khi sử dụng dịch vụ.</span></p>
     </article>
+    ${near.length ? `<section><h2>Gần ${esc(hub.name)}</h2><ul>${near.map(listingItem).join("")}</ul><p><a href="/khu-vuc/">Xem theo khu vực</a></p></section>` : ""}
     ${rel.length ? `<section><h2>${esc(c.name)} khác trên Hòn Sơn</h2><ul>${rel.map(listingItem).join("")}</ul></section>` : ""}
   </div>`;
   return page({ title, desc, canonical: url(listingPath(it)), type: "place", noindex: isThin(it),
@@ -181,14 +189,31 @@ function postPage(p) {
     crumbs([["Trang chủ", "/"], ["Cẩm nang", "/blog/"], [p.title, postPath(p.slug)]])] });
 }
 
+function areasPage() {
+  const title = `Hòn Sơn theo khu vực: Bãi Nhà, Bãi Bấc, Bãi Bàng | ${S.name}`;
+  const desc = "Ăn, ở, chơi gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh.";
+  const body = `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › Khu vực</nav>
+      <h1>Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, ở, chơi gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
+    <div class="container section">${AG.map(h => {
+      const spot = L.find(x => x.id === h.spot), items = inHub(h);
+      return `<section><h2>${esc(h.name)}</h2>${spot && (spot.desc || spot.short) ? `<p>${esc(spot.desc || spot.short)} <a href="${listingPath(spot)}">Xem chi tiết</a></p>` : ""}
+        ${items.length ? `<ul>${items.map(listingItem).join("")}</ul>` : "<p>Danh bạ chưa có cơ sở nào ghi khu vực này.</p>"}</section>`;
+    }).join("")}</div>`;
+  return page({ title, desc, canonical: url("/khu-vuc/"), body, jsonld: [
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: desc, url: url("/khu-vuc/"),
+      about: AG.map(h => ({ "@type": "Place", name: h.name + ", đảo Hòn Sơn" })) },
+    crumbs([["Trang chủ", "/"], ["Khu vực", "/khu-vuc/"]])] });
+}
+
 /* ---------- Chạy ---------- */
 // Xoá trang cũ để không sót trang của địa điểm đã bị xoá
-for (const d of ["dia-diem", "danh-muc", "blog"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
+for (const d of ["dia-diem", "danh-muc", "blog", "khu-vuc"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
 
 L.forEach(it => write(`dia-diem/${it.id}/index.html`, listingPage(it)));
 CATS.forEach(c => write(`danh-muc/${c.slug}/index.html`, categoryPage(c)));
 write("blog/index.html", blogIndex());
 POSTS.forEach(p => write(`blog/${p.slug}/index.html`, postPage(p)));
+write("khu-vuc/index.html", areasPage());
 
 // Phần SEO của trang chủ (index.html)
 const homeDesc = (SHELL.match(/<meta name="description" content="([^"]*)">/) || [])[1];
@@ -204,7 +229,7 @@ if (!/<!-- seo:start/.test(SHELL)) throw new Error("index.html thiếu đánh d�
 fs.writeFileSync(path.join(ROOT, "index.html"), SHELL.replace(/<!-- seo:start[\s\S]*?seo:end -->/, homeSeo));
 
 // sitemap.xml: chỉ các trang được lập chỉ mục
-const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"],
+const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"], ["/khu-vuc/", TODAY, "0.8"],
   ...CATS.map(c => [catPath(c.slug), TODAY, "0.8"]),
   ...POSTS.map(p => [postPath(p.slug), p.date, "0.7"]),
   ...L.filter(x => !isThin(x)).map(x => [listingPath(x), TODAY, "0.6"])];
@@ -216,4 +241,4 @@ ${entries.map(([p, d, pr]) => `  <url><loc>${url(p)}</loc><lastmod>${d}</lastmod
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
 const thin = L.filter(isThin).length;
-console.log(`Đã sinh ${L.length} trang địa điểm (${L.length - thin} lập chỉ mục, ${thin} noindex vì chưa đủ thông tin), ${CATS.length} trang danh mục, ${POSTS.length + 1} trang cẩm nang; sitemap ${entries.length} URL.`);
+console.log(`Đã sinh ${L.length} trang địa điểm (${L.length - thin} lập chỉ mục, ${thin} noindex vì chưa đủ thông tin), ${CATS.length} trang danh mục, ${POSTS.length + 1} trang cẩm nang, 1 trang khu vực; sitemap ${entries.length} URL.`);

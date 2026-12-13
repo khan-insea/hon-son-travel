@@ -47,7 +47,14 @@
   // URL thật (trang tĩnh cho SEO) của địa điểm, dùng khi chia sẻ
   const listingUrl = id => location.origin + "/dia-diem/" + id + "/";
   // Trang tĩnh /dia-diem/<id>/, /danh-muc/<slug>/, /blog/... mở đúng nội dung khi chưa có #/
-  const pathRoute = () => { const p = location.pathname.replace(/\/+$/, ""); return /^\/(dia-diem|danh-muc|blog)(\/|$)/.test(p) ? p : ""; };
+  const pathRoute = () => { const p = location.pathname.replace(/\/+$/, ""); return /^\/(dia-diem|danh-muc|blog|khu-vuc)(\/|$)/.test(p) ? p : ""; };
+  // Khu vực trên đảo (data.js AREA_GUIDE): gom địa điểm theo trường area
+  const AG = window.AREA_GUIDE || [];
+  const hubOf = it => it && it.area && !offIsland(it) ? AG.find(h => h.match.some(m => it.area.includes(m))) : null;
+  const inHub = h => L.filter(x => hubOf(x) === h && x.id !== h.spot).sort(byRank);
+  // Hỏi phòng / đặt chỗ: soạn sẵn tin nhắn, website không lưu
+  const BOOK = { homestay: "room", "khach-san": "room", resort: "room", "nha-hang": "table", "quan-an": "table", tour: "tour", "cong-ty-tour": "tour", "dich-vu": "svc" };
+  const BOOK_TXT = { room: ["Hỏi phòng trống", "phòng trống", "Ngày nhận phòng", "Ngày trả phòng"], table: ["Đặt bàn", "đặt bàn", "Ngày đến", ""], tour: ["Hỏi lịch tour", "tour", "Ngày khởi hành", "Ngày về"], svc: ["Hỏi dịch vụ", "dịch vụ", "Ngày cần", "Đến ngày"] };
 
   /* ---------- Tiêu đề và mô tả trang ---------- */
   const DEFAULT_DESC = $('meta[name="description"]').getAttribute("content");
@@ -163,6 +170,7 @@
     <section class="section section--sand"><div class="container">
       ${sectionHead("Khám phá", "7 đỉnh núi và 6 bãi biển", "Từ đỉnh Ma Thiên Lãnh đến bãi Bàng cát trắng.", moreLink("#/danh-muc/checkin", `Tất cả ${countIn("checkin")} điểm check-in`))}
       <div class="rail">${checkins.map(card).join("")}</div>
+      <p style="margin:var(--s-4) 0 0">${moreLink("#/khu-vuc", "Xem ăn, ở gần từng bãi biển")}</p>
     </div></section>
 
     <section class="section"><div class="container">
@@ -269,6 +277,84 @@
     run();
   }
 
+  /* ---------- Hỏi phòng / đặt chỗ (soạn tin nhắn Zalo/SMS, không lưu) ---------- */
+  function bookBox(it) {
+    const kind = BOOK[it.cat];
+    if (!kind || (!it.phone && !CONTACT_OK)) return "";
+    const t = BOOK_TXT[kind], today = new Date().toISOString().slice(0, 10);
+    const via = it.phone ? `Tin nhắn gửi thẳng tới ${esc(it.name)} (${esc(phoneFmt(it.phone))}).` : `Cơ sở chưa có số công khai: tin nhắn gửi tới ${esc(S.name)} để nhờ hỏi giúp.`;
+    return `<section class="book" aria-labelledby="book-h">
+      <h2 id="book-h">${ico("i-cal")}${t[0]}</h2>
+      <p class="muted">Điền nhanh, chúng tôi soạn sẵn tin nhắn để bạn gửi qua Zalo${it.phone ? " hoặc SMS" : ""}. ${via} Website không lưu thông tin này.</p>
+      <form class="form book__form" id="book-form" novalidate>
+        <div class="form__row">
+          <label>${t[2]}<input type="date" name="from" min="${today}" required></label>
+          ${t[3] ? `<label>${t[3]} <small>(không bắt buộc)</small><input type="date" name="to" min="${today}"></label>` : `<label>Giờ đến <small>(không bắt buộc)</small><input type="time" name="time"></label>`}
+        </div>
+        <div class="form__row">
+          <label>Số người<input type="number" name="people" min="1" max="200" value="2" inputmode="numeric" required></label>
+          <label>Ghi chú <small>(không bắt buộc)</small><input name="note" maxlength="200" placeholder="${kind === "room" ? "VD: phòng view biển, có trẻ nhỏ" : "VD: đi cùng trẻ nhỏ"}"></label>
+        </div>
+        <p class="book__err" id="book-err" role="alert"></p>
+        <div class="book__btns">
+          <button class="btn btn--primary" type="submit" data-via="zalo">${ico("i-chat")}Nhắn qua Zalo</button>
+          ${it.phone ? `<button class="btn btn--sea" type="submit" data-via="sms">${ico("i-phone")}Gửi SMS</button>` : ""}
+        </div>
+        <output class="book__preview" id="book-preview" aria-live="polite"></output>
+      </form>
+    </section>`;
+  }
+  function bindBook(it) {
+    const f = $("#book-form"); if (!f) return;
+    const kind = BOOK[it.cat], t = BOOK_TXT[kind];
+    const dmy = v => v.split("-").reverse().join("/");
+    let via = "zalo";
+    $$("button[data-via]", f).forEach(b => b.addEventListener("click", () => { via = b.dataset.via; }));
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f)), err = $("#book-err");
+      const people = parseInt(d.people, 10);
+      if (!d.from) { err.textContent = `Vui lòng chọn ${t[2].toLowerCase()}.`; f.from.focus(); return; }
+      if (d.to && d.to < d.from) { err.textContent = `${t[3]} phải sau ${t[2].toLowerCase()}.`; f.to.focus(); return; }
+      if (!(people >= 1)) { err.textContent = "Vui lòng nhập số người."; f.people.focus(); return; }
+      err.textContent = "";
+      let when = dmy(d.from);
+      if (d.to) { const n = Math.round((new Date(d.to) - new Date(d.from)) / 864e5); when += ` đến ${dmy(d.to)}` + (kind === "room" && n > 0 ? ` (${n} đêm)` : ""); }
+      if (d.time) when += ` lúc ${d.time}`;
+      const who = it.phone ? `Chào ${it.name}, tôi xem thông tin trên ${S.name}.` : `Chào ${S.name}, nhờ bạn hỏi giúp ${it.name}${it.code ? " (mã " + it.code + ")" : ""}.`;
+      const text = `${who} Tôi muốn hỏi ${t[1]} ngày ${when}, cho ${people} người.${d.note ? " Ghi chú: " + d.note.trim() + "." : ""} Xin báo giúp tình trạng và giá. Cảm ơn!`;
+      $("#book-preview").textContent = text;
+      if (via === "sms" && it.phone) { location.href = `sms:${it.phone}?&body=${encodeURIComponent(text)}`; return; }
+      const copied = await copyText(text);
+      toast(copied ? "Đã sao chép tin nhắn. Hãy dán vào Zalo." : "Hãy sao chép tin nhắn bên dưới và gửi qua Zalo.");
+      window.open(zaloUrl(it.phone || S.zalo), "_blank", "noopener");
+    });
+  }
+
+  /* ---------- Khu vực ---------- */
+  function areas(params) {
+    const noArea = L.filter(x => !offIsland(x) && !hubOf(x) && x.cat !== "cong-ty-tour").length;
+    const blocks = AG.map(h => {
+      const spot = L.find(x => x.id === h.spot), items = inHub(h);
+      return `<section class="area" id="kv-${h.key}" aria-labelledby="kv-${h.key}-h">
+        <div class="section__head"><div><span class="kicker">${items.length} địa điểm ghi khu vực này</span><h2 id="kv-${h.key}-h">${esc(h.name)}</h2>${spot && (spot.desc || spot.short) ? `<p>${esc(spot.desc || spot.short)}</p>` : ""}</div>
+          <div class="area__links">${spot ? `<a class="btn btn--ghost btn--sm" href="#/dia-diem/${spot.id}">Chi tiết</a><a class="btn btn--ghost btn--sm" href="${esc(placeMaps(spot))}" target="_blank" rel="noopener">${ico("i-nav", "ico--sm")}Google Maps</a>` : ""}</div></div>
+        ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : `<p class="muted">Danh bạ chưa có cơ sở nào ghi khu vực này. Xem thêm ở <a href="#/danh-muc/homestay">Lưu trú</a> hoặc <a href="#/danh-muc/quan-an">Quán ăn</a>.</p>`}
+      </section>`;
+    }).join("");
+    return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Khu vực</nav>
+      <h1>${ico("i-pin", "ico--lg")}Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, ở, chơi gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
+      <div class="container section">
+        <nav class="chips" aria-label="Chọn khu vực">${AG.map(h => `<a class="chip" href="#/khu-vuc?k=${h.key}" data-k="${h.key}">${esc(h.name)}</a>`).join("")}</nav>
+        <div class="notice notice--info">${ico("i-info")}<span>Khu vực lấy theo danh bạ khảo sát. Toạ độ chính xác đang được thu thập, nên bản đồ hiện mở Google Maps theo tên. Còn ${noArea} địa điểm trên đảo chưa ghi khu vực, bạn có thể xem theo <a href="#/danh-muc/homestay">danh mục</a>.</span></div>
+        ${blocks}
+      </div>`;
+  }
+  function bindAreas(params) {
+    const k = params.get("k"), el = k && document.getElementById("kv-" + k);
+    if (el) requestAnimationFrame(() => el.scrollIntoView());
+  }
+
   /* ---------- Chi tiết ---------- */
   function detail(id) {
     const it = L.find(x => x.id === id); if (!it) return notFound();
@@ -288,6 +374,8 @@
       ? `<a class="btn btn--primary" href="tel:${esc(it.phone)}">${ico("i-phone")}Gọi</a><a class="btn btn--zalo" href="${zaloUrl(it.phone)}" target="_blank" rel="noopener">${ico("i-chat")}Zalo</a>`
       : (CONTACT_OK ? `<a class="btn btn--sea" href="${zaloUrl(S.zalo)}" target="_blank" rel="noopener">${ico("i-chat")}Nhờ hỏi giúp</a>` : "");
     const mapBtn = `<a class="btn btn--ghost" href="${esc(placeMaps(it))}" target="_blank" rel="noopener">${ico("i-nav")}Bản đồ</a>`;
+    const hub = hubOf(it);
+    const near = hub ? inHub(hub).filter(x => x.id !== it.id && x.cat !== it.cat).slice(0, 4) : [];
     setMeta(`${it.name}, Hòn Sơn | ${S.name}`, `${it.type || c.name}${it.area ? " tại " + it.area : ""}, đảo Hòn Sơn. ${s.label}.${it.phone ? " Hotline " + phoneFmt(it.phone) + "." : ""}`.slice(0, 160));
     return `<div class="container" style="padding:var(--s-5) 0 var(--s-2)">
       <nav class="crumbs crumbs--light" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › <a href="#/danh-muc/${c.slug}">${esc(c.name)}</a> › ${esc(it.name)}</nav>
@@ -316,16 +404,20 @@
         <div class="detail__body">
           ${it.desc || it.short ? `<p class="detail__desc">${esc(it.desc || it.short)}</p>` : ""}
           <div class="notice">${ico(s.icon)}<span><b>${s.label}.</b> ${STATUS_HELP[s.cls]}${it.note ? ` Ghi chú: ${esc(it.note)}` : ""} Vui lòng liên hệ xác nhận trước khi sử dụng dịch vụ.</span></div>
+          ${bookBox(it)}
           <h2 style="font-size:var(--fs-5);margin-top:var(--s-5)">Vị trí</h2>
           <p class="muted" style="font-size:var(--fs-2);margin:0">${it.maps && it.maps.includes("query_place_id") ? "Hồ sơ Google Maps cụ thể (Place ID)." : "Bản đồ tìm theo tên, chưa phải toạ độ đã xác minh."}</p>
           <div class="mapbox" id="mapbox"><div class="map-load">${ico("i-pin", "ico--lg")}<span>Bản đồ chỉ tải khi bạn cần, để trang mở nhanh hơn trên mạng yếu.</span><button type="button" class="btn btn--ghost btn--sm" id="load-map" data-q="${esc(`${it.name}, Hòn Sơn, Kiên Hải, An Giang`)}">Hiện bản đồ</button></div></div>
         </div>
       </div>
+      ${near.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng khu vực", `Ăn, ở, chơi gần ${esc(hub.name)}`, "", moreLink(`#/khu-vuc?k=${hub.key}`, "Xem cả khu vực"))}<div class="grid">${near.map(card).join("")}</div></section>` : ""}
       ${related.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng danh mục", "Gợi ý gần đó", "", moreLink(`#/danh-muc/${c.slug}`, "Xem tất cả"))}<div class="grid">${related.map(card).join("")}</div></section>` : ""}
     </div>
     <div class="actionbar" aria-label="Liên hệ nhanh">${callBtns}${mapBtn}</div>`;
   }
   function bindDetail() {
+    const did = (location.hash.replace(/^#/, "") || pathRoute()).split("?")[0].split("/")[2];
+    bindBook(L.find(x => x.id === did) || {});
     const s = $("#share");
     s && s.addEventListener("click", async () => {
       const id = (location.hash.replace(/^#/, "") || pathRoute()).split("?")[0].split("/")[2];
@@ -498,6 +590,7 @@
       case "lien-he": setMeta(`Liên hệ | ${S.name}`); html = contact(); nav = "lien-he"; after = bindContact; break;
       case "gioi-thieu": setMeta(`Giới thiệu đảo Hòn Sơn | ${S.name}`, "Hòn Sơn thuộc đặc khu Kiên Hải, An Giang: 11,5 km², 7 đỉnh núi, 6 bãi biển, cách Rạch Giá khoảng 65 km."); html = about(); break;
       case "yeu-thich": setMeta(`Địa điểm đã lưu | ${S.name}`); html = favorites(); after = bindFavorites; break;
+      case "khu-vuc": setMeta(`Hòn Sơn theo khu vực: Bãi Nhà, Bãi Bấc, Bãi Bàng | ${S.name}`, "Ăn, ở, chơi gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh."); html = areas(params); after = () => bindAreas(params); break;
       default: html = notFound();
     }
     app.innerHTML = html;
@@ -545,7 +638,8 @@
     } else {
       $("#fab-call").remove(); $("#fab-zalo").remove();
     }
-    $("#nav-cats").innerHTML = CATS.map(c => `<a href="#/danh-muc/${c.slug}">${catIco(c.slug)}${esc(c.name)}<small>${countIn(c.slug)}</small></a>`).join("");
+    $("#nav-cats").innerHTML = CATS.map(c => `<a href="#/danh-muc/${c.slug}">${catIco(c.slug)}${esc(c.name)}<small>${countIn(c.slug)}</small></a>`).join("")
+      + `<a href="#/khu-vuc">${ico("i-pin")}Theo khu vực<small>${AG.length}</small></a>`;
     $("#footer-cats").innerHTML = CATS.map(c => `<li><a href="#/danh-muc/${c.slug}">${esc(c.name)}</a></li>`).join("");
     const socials = [["Facebook", S.facebook], ["TikTok", S.tiktok], ["YouTube", S.youtube]].filter(x => realLink(x[1]));
     $("#footer-contact").innerHTML = (CONTACT_OK ? `<li><a href="${tel}">${esc(S.hotline)}</a></li><li><a href="${zaloUrl(S.zalo)}" target="_blank" rel="noopener">Zalo ${esc(S.zalo)}</a></li><li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>` : `<li>Hotline và Zalo đang được cập nhật</li>`)
