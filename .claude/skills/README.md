@@ -12,3 +12,23 @@ Nguồn (từ thư mục `file skill` của chủ dự án):
 - `ui-ux-pro-max-skill-main.zip`: 7 skill (ui-ux-pro-max, design, design-system, ui-styling, brand, banner-design, slides)
 
 Mỗi skill là một thư mục `<tên>/SKILL.md` kèm file phụ trợ.
+
+## Security Skills (thêm 13/12/2026)
+
+Nguồn: thư mục `Security Skills` của chủ dự án (5 file ZIP). Đã đọc toàn bộ SKILL.md, scripts, hooks, references trước khi cài; không chạy script nào. Chọn 6 skill, loại 29 skill trùng lặp hoặc không hợp với website tĩnh. Quy tắc dùng: `.claude/rules/security.md`.
+
+| Skill | Nguồn (ZIP, SHA-256 rút gọn) | Giấy phép |
+|---|---|---|
+| `owasp-security` | `claude-security-skills-main.zip` (`13578a3c…`), gốc agamm/claude-code-owasp | MIT (`owasp-security/LICENSE`) |
+| `security-audit` | `claude-security-skills-main.zip`, gốc cloudflare/security-audit-skill | MIT (`security-audit/LICENSE`) |
+| `secure-builder` | `secure-builder-claude-skill-main.zip` (`6fd7da60…`), HenrikBrehm | MIT (`secure-builder/LICENSE`) |
+| `skill-supply-chain-audit` | `agent-security-skills-main.zip` (`a41f3ffd…`), howardhsieh v0.2.2 | Apache-2.0 (`LICENSE` trong thư mục skill) |
+| `agent-config-audit` | như trên | Apache-2.0 |
+| `agent-incident-response` | như trên | Apache-2.0 |
+
+Bản phân phối `claude-security-skills-main.zip`: `LICENSE-claude-security-skills`, `THIRD_PARTY_NOTICES-claude-security-skills.md`.
+
+Đã bỏ khi cài (không đưa vào repo):
+- `secure-builder/scripts/` (`bootstrap-private-repo.sh` tạo repo GitHub, commit, push, đổi ruleset; `install-pre-commit.sh` có thể tải gitleaks từ mạng), cùng `docs/`, `.github/`.
+- `security-audit/*.test.cjs` (test nội bộ của tác giả).
+- Hook `agentsec-guard` và hook Stop của Trail of Bits `fp-check`: không cài hook nào.

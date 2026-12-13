@@ -15,6 +15,7 @@ Website du lịch đảo Hòn Sơn (Kiên Giang). Chủ dự án viết yêu c�
 4. **Chưa thay đổi giao diện website** trong giai đoạn hiện tại, trừ khi chủ dự án yêu cầu rõ ràng trong lần làm việc đó.
 5. Sau mỗi thay đổi lớn: chạy kiểm tra trong `.claude/rules/quality-assurance.md` (responsive, accessibility, SEO, hiệu suất, số địa điểm) và báo kết quả.
 6. Không ghi API key, token, mật khẩu vào repo. Số điện thoại/Zalo thật chỉ lấy từ chủ dự án.
+7. Việc liên quan bảo mật theo `.claude/rules/security.md`: không kiểm thử phá hoại trên production, không chạy script bên thứ ba khi chưa được duyệt, không làm hỏng Google Maps, Zalo, mạng xã hội, đặt phòng.
 
 ## Định hướng thương hiệu
 Ba trụ cột, theo thứ tự ưu tiên khi phải chọn:
@@ -23,7 +24,7 @@ Ba trụ cột, theo thứ tự ưu tiên khi phải chọn:
 3. **Premium Editorial Design**: typography rõ thứ bậc, ảnh lớn chất lượng thật, bố cục kiểu tạp chí du lịch; tránh vẻ template rẻ tiền và hiệu ứng thừa.
 
 ## Skill Routing
-Có 90 skill trong `.claude/skills/`. **Không dùng tất cả cùng lúc.** Với mỗi yêu cầu:
+Có 96 skill trong `.claude/skills/` (90 skill chung + 6 skill bảo mật, xem mục Security Skill Routing). **Không dùng tất cả cùng lúc.** Với mỗi yêu cầu:
 1. Xác định yêu cầu thuộc nhóm nào trong bảng dưới (có thể 1–2 nhóm).
 2. Dùng **1 skill chính** của nhóm; thêm tối đa **2 skill bổ trợ** khi thật sự cần. Tổng cộng không quá 3 skill cho một yêu cầu.
 3. Đọc file rule của nhóm trước khi làm.
@@ -57,6 +58,21 @@ Có 90 skill trong `.claude/skills/`. **Không dùng tất cả cùng lúc.** V�
 | Sự kiện, PR, KOL | "lễ hội", "mời KOL", "báo chí" | `events` | `public-relations`, `influencer-marketing`, `co-marketing`, `community-marketing` | — |
 | Kiểm thử website | "test lại toàn bộ web" | `webapp-testing` | `web-design-guidelines` | quality-assurance.md |
 | Tài liệu Word/PDF/PowerPoint/Excel | "xuất báo cáo PDF", "làm slide" | `docx` / `pdf` / `pptx` / `xlsx` | `doc-coauthoring` | — |
+
+### Security Skill Routing
+Đọc `.claude/rules/security.md` trước. Vẫn giữ giới hạn 1 skill chính + tối đa 2 bổ trợ. Website tĩnh nên phần Backend/API/Database/Auth chỉ dùng khi đã được duyệt thêm backend.
+
+| Nhóm | Ví dụ yêu cầu tiếng Việt | Skill chính | Skill bổ trợ |
+|---|---|---|---|
+| Rà soát code theo OWASP, XSS, frontend | "web có lỗ hổng không", "kiểm tra bảo mật app.js" | `owasp-security` | `/security-review` (lệnh có sẵn) |
+| Audit bảo mật toàn bộ dự án, báo cáo | "audit bảo mật toàn bộ", "pen test mã nguồn" | `security-audit` | `owasp-security` |
+| Rà soát thay đổi trước khi mở PR | "PR này có an toàn không" | `/security-review` (lệnh có sẵn) | `owasp-security` |
+| Thêm backend, form gửi đi, API, đăng nhập, secret, CI | "form gửi email cho tôi", "thêm GitHub Actions", "thêm biến môi trường" | `secure-builder` | `owasp-security` |
+| Security headers, CSP, cấu hình Vercel/GitHub | "thêm header bảo mật", "bật bảo vệ nhánh main" | `owasp-security` | `secure-builder`, `deploy-to-vercel` |
+| Dependency, script/CDN bên ngoài | "thêm thư viện", "gắn script của bên thứ ba" | `secure-builder` | `skill-supply-chain-audit` |
+| Cài hoặc cập nhật skill/plugin/MCP | "cài skill mới", "skill này có an toàn không" | `skill-supply-chain-audit` | `agent-config-audit` |
+| Kiểm tra cấu hình Claude Code (`.claude/`, hook, MCP, quyền) | "kiểm tra cấu hình Claude", "hook này có nguy hiểm không" | `agent-config-audit` | — |
+| Sự cố: lộ token, skill độc hại, agent làm việc lạ | "tôi lỡ dán token", "skill này đã chạy lệnh lạ" | `agent-incident-response` | `agent-config-audit` |
 
 ### Skill dùng khi phù hợp (ít gặp)
 `launch`, `referrals`, `free-tools`, `customer-research`, `product-marketing`, `marketing-council`, `marketing-loops`, `slides`, `internal-comms`, `doc-coauthoring`, `skill-creator` (khi muốn tạo/sửa skill).
