@@ -19,8 +19,8 @@
 ## Xử lý hướng dẫn trùng lặp hoặc xung đột
 Nhiều skill thiết kế đưa ra lời khuyên khác nhau. Áp dụng theo thứ tự:
 1. Yêu cầu của chủ dự án và file này thắng mọi skill.
-2. **Công nghệ**: website là HTML/CSS/JS thuần, không có build. Bỏ qua mọi hướng dẫn yêu cầu Tailwind, shadcn/ui, React, Next.js, npm package hay framework (từ `ui-styling`, `vercel-react-*`, một phần `ui-ux-pro-max`, `frontend-design`, `impeccable`).
-3. **Thương hiệu**: bỏ qua `brand-guidelines` (thương hiệu Anthropic) và các theme có sẵn của `theme-factory`; màu và font lấy từ `style.css`.
+2. **Công nghệ**: website là HTML/CSS/JS thuần, không có build. Bỏ qua mọi hướng dẫn yêu cầu Tailwind, shadcn/ui, React, Next.js, npm package hay framework (từ một phần `ui-ux-pro-max`, `frontend-design`, `impeccable`).
+3. **Thương hiệu**: bỏ qua `brand-guidelines` có sẵn của Claude (thương hiệu Anthropic, đã gỡ khỏi repo) và các theme có sẵn của `theme-factory`; màu và font lấy từ `style.css`.
 4. **Phong cách**: khi skill gợi ý phong cách "táo bạo", "nghệ thuật", brutalist, neon, glassmorphism nặng… mà trái với ba trụ cột ở trên, giữ ba trụ cột.
 5. **Hiệu ứng**: chỉ dùng chuyển động nhẹ (≤ 300ms), tôn trọng `prefers-reduced-motion`; không thêm thư viện animation.
 6. Khi `ui-ux-pro-max` và `impeccable` mâu thuẫn: `ui-ux-pro-max` quyết định hướng thiết kế, `impeccable` chỉ dùng để tìm lỗi và đánh bóng.

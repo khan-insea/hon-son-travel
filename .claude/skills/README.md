@@ -11,6 +11,10 @@ Nguồn (từ thư mục `file skill` của chủ dự án):
 - `taste-skill-main.zip`: 1 skill (design-taste-frontend)
 - `ui-ux-pro-max-skill-main.zip`: 7 skill (ui-ux-pro-max, design, design-system, ui-styling, brand, banner-design, slides)
 
+## Đã gỡ 13/12/2026 (14 skill không hợp với website tĩnh)
+
+`brand-guidelines`, `ui-styling`, `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-view-transitions`, `vercel-react-native-skills`, `aso`, `paywalls`, `churn-prevention`, `revops`, `onboarding`, `claude-api`, `web-artifacts-builder`, `mcp-builder`. Số skill còn lại: 82 (76 chung + 6 bảo mật). Các số đếm theo nguồn ở trên là lúc cài ban đầu. Giấy phép của các nguồn vẫn giữ vì còn skill khác từ cùng nguồn.
+
 Mỗi skill là một thư mục `<tên>/SKILL.md` kèm file phụ trợ.
 
 ## Security Skills (thêm 13/12/2026)
