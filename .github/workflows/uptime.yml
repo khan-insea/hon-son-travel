@@ -1,0 +1,40 @@
+# Kiểm tra website còn hoạt động mỗi 15 phút (GitHub có thể chạy trễ vài phút vào giờ cao điểm).
+# Lần chạy thất bại = website lỗi: GitHub gửi email cho chủ repo, và Admin Dashboard tính % uptime từ lịch sử này.
+# Chỉ gửi vài request GET thường tới production (đúng quy tắc security.md), không dùng action bên thứ ba.
+name: uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://hon-son-travel.vercel.app
+    steps:
+      - name: Trang chủ, một trang địa điểm, sitemap
+        run: |
+          check() { # $1 = đường dẫn, $2 = chuỗi phải có trong trang
+            for attempt in 1 2; do
+              code=$(curl -sS -o body.txt -w '%{http_code} %{time_total}' --max-time 20 -A "hon-son-uptime" "$SITE$1" || echo "000 0")
+              set -- "$1" "$2" $code
+              if [ "$3" = "200" ] && grep -q "$2" body.txt; then echo "OK   $1 ($4 s)"; return 0; fi
+              echo "Lần $attempt: $1 trả $3"; sleep 20
+            done
+            echo "::error::$1 không hoạt động"; return 1
+          }
+          fail=0
+          check "/" "Hòn Sơn" || fail=1
+          check "/dia-diem/fly-up-resort/" "Fly Up" || fail=1
+          check "/sitemap.xml" "<urlset" || fail=1
+          exit $fail
