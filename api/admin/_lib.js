@@ -6,7 +6,7 @@
      GITHUB_TOKEN          fine-grained token CHỈ ĐỌC cho repo (Actions, Commit statuses, Contents, Dependabot alerts,
                            Secret scanning alerts, Administration, Metadata: read)
      VERCEL_TOKEN          token Vercel của team (analytics.js); PSI_API_KEY khoá Google PageSpeed (speed.js);
-                           GSC_CREDENTIALS JSON service account Search Console (seo.js)
+                           GSC_OAUTH_* hoặc GSC_CREDENTIALS cho Search Console (seo.js)
      GITHUB_REPO           (tuỳ chọn) mặc định khan-insea/hon-son-travel
      SITE_URL              (tuỳ chọn) mặc định https://hon-son-travel.vercel.app */
 "use strict";
