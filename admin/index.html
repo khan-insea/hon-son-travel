@@ -66,11 +66,39 @@
         <div class="adm-card"><ul class="adm-checks" id="sec-list"></ul></div>
       </section>
 
+      <section class="adm-sec" aria-labelledby="h-traffic">
+        <div class="adm-sec__head">
+          <h2 id="h-traffic">Lượt truy cập</h2>
+          <span class="adm-pill" id="traffic-pill"></span>
+        </div>
+        <p class="adm-muted adm-small" id="traffic-note"></p>
+        <div class="adm-grid" id="traffic-tiles"></div>
+        <div class="adm-card">
+          <div class="adm-card__head"><h3>Lượt xem theo ngày</h3><a href="https://vercel.com/khan-inseas-projects/hon-son-travel/analytics" target="_blank" rel="noopener noreferrer">Mở Vercel Analytics</a></div>
+          <div class="adm-chart" id="traffic-chart" role="img" aria-label="Chưa có dữ liệu"></div>
+          <div class="adm-chart__axis"><span id="chart-from"></span><span id="chart-to"></span></div>
+        </div>
+        <div class="adm-grid adm-grid--lists" id="traffic-lists"></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-speed">
+        <div class="adm-sec__head">
+          <h2 id="h-speed">Tốc độ (Lighthouse)</h2>
+          <span class="adm-pill" id="speed-pill"></span>
+        </div>
+        <p class="adm-muted adm-small" id="speed-note">Đang đo bằng Google PageSpeed Insights, có thể mất 30 đến 60 giây…</p>
+        <div class="adm-card adm-card--table">
+          <table class="adm-table">
+            <thead><tr><th scope="col">Trang</th><th scope="col">Hiệu suất</th><th scope="col">Truy cập</th><th scope="col">Chuẩn web</th><th scope="col">SEO</th><th scope="col">LCP</th><th scope="col">CLS</th></tr></thead>
+            <tbody id="speed-rows"></tbody>
+          </table>
+        </div>
+        <p class="adm-muted adm-small">Điểm đo thử từ máy chủ Google. Số liệu từ người dùng thật xem ở <a href="https://vercel.com/khan-inseas-projects/hon-son-travel/speed-insights" target="_blank" rel="noopener noreferrer">Vercel Speed Insights</a>.</p>
+      </section>
+
       <section class="adm-sec" aria-labelledby="h-soon">
         <h2 id="h-soon">Sắp có</h2>
         <div class="adm-grid">
-          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">Lượt truy cập</p><p class="adm-tile__sub">Giai đoạn 2: Vercel Web Analytics</p></div>
-          <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">Tốc độ</p><p class="adm-tile__sub">Giai đoạn 2: PageSpeed Insights</p></div>
           <div class="adm-tile adm-tile--soon"><p class="adm-tile__label">SEO</p><p class="adm-tile__sub">Giai đoạn 3: Google Search Console</p></div>
         </div>
       </section>
