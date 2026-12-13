@@ -426,7 +426,7 @@
     });
     const m = $("#load-map");
     m && m.addEventListener("click", () => {
-      $("#mapbox").innerHTML = `<iframe src="${mapsEmbed(m.dataset.q)}" title="Bản đồ vị trí" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+      $("#mapbox").innerHTML = `<iframe src="${mapsEmbed(m.dataset.q)}" title="Bản đồ vị trí" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     });
   }
 
@@ -512,7 +512,7 @@
           <li>${ico("i-pin")}<span>${esc(S.address)}</span></li>
         </ul>` : `<div class="notice notice--info">${ico("i-info")}<span>Hotline, Zalo và email của ${esc(S.name)} đang được cập nhật. Trong lúc chờ, bạn có thể gọi trực tiếp các cơ sở có số công khai trong <a href="#/tim-kiem?f=phone">danh bạ</a>.</span></div>
         <ul class="info-list" style="font-size:var(--fs-3)"><li>${ico("i-pin")}<span>${esc(S.address)}</span></li></ul>`}
-        <div class="mapbox"><iframe src="${mapsEmbed(S.mapQuery)}" loading="lazy" title="Bản đồ đảo Hòn Sơn" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="mapbox"><iframe src="${mapsEmbed(S.mapQuery)}" loading="lazy" title="Bản đồ đảo Hòn Sơn" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       </div>
       <form class="form" id="contact-form">
         <h2 style="font-size:var(--fs-5)">Soạn lời nhắn</h2>
@@ -530,7 +530,7 @@
       <p>Hòn Sơn nổi tiếng với vẻ đẹp hoang sơ, <b>7 đỉnh núi</b>, trong đó cao nhất là <a href="#/dia-diem/dinh-ma-thien-lanh">Ma Thiên Lãnh</a> (khoảng 450 m), và <b>6 bãi biển</b> trong xanh như Bãi Bàng, Bãi Nhà, Bãi Giếng, Bãi Bấc, Bãi Thiên Tuế. Cuộc sống người dân chủ yếu gắn với nghề biển, mang đến cho du khách những trải nghiệm làng chài mộc mạc và hải sản tươi ngon.</p>
       <h2>Sứ mệnh của ${esc(S.name)}</h2>
       <p>Giúp du khách dễ dàng tìm chỗ ở, quán ăn, dịch vụ và trải nghiệm; đồng thời giúp người dân, hộ kinh doanh trên đảo tiếp cận khách du lịch, phát triển du lịch bền vững, giữ gìn vẻ hoang sơ của đảo.</p>
-      <div class="mapbox"><iframe src="${mapsEmbed(S.mapQuery)}" loading="lazy" title="Bản đồ đảo Hòn Sơn" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="mapbox"><iframe src="${mapsEmbed(S.mapQuery)}" loading="lazy" title="Bản đồ đảo Hòn Sơn" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     </article>
     <div class="section" style="padding-bottom:0">${sectionHead("Danh mục", "Khám phá theo nhu cầu", "")}<div class="cats">${CATS.map(catTile).join("")}</div></div></div>`;
   function favorites() {
