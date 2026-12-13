@@ -8,7 +8,6 @@
    - Danh sách địa điểm nằm trong assets/js/directory.js (lấy từ danh bạ Excel).
      Mỗi mục có `status` (Có nguồn chính chủ / Có hồ sơ địa điểm / Có nguồn công khai /
      Cần xác minh) và web hiện nhãn tương ứng.
-   - Số điện thoại / Zalo trong SITE là số GIẢ, hãy thay bằng số của bạn.
    - Ảnh: đặt ảnh vào thư mục assets/img/ rồi điền `img: "assets/img/ten-anh.jpg"`.
      Nếu không có ảnh, web tự vẽ ảnh minh hoạ theo danh mục.
    ========================================================================= */
@@ -16,15 +15,18 @@
 window.SITE = {
   name: "Hòn Sơn Travel",
   tagline: "Hệ sinh thái du lịch đảo Hòn Sơn",
-  hotline: "0900 000 000",          // TODO: thay số thật
-  hotlineRaw: "0900000000",         // TODO: thay số thật (viết liền)
-  zalo: "0900000000",               // TODO: số Zalo thật
-  email: "lienhe@honsontravel.vn",  // TODO: email thật
+  hotline: "0338 808 117",
+  hotlineRaw: "0338808117",
+  zalo: "0338808117",
+  email: "insightads.vn@gmail.com",
   facebook: "#",
   tiktok: "#",
   youtube: "#",
   address: "Bãi Nhà, đặc khu Kiên Hải, tỉnh An Giang",
-  mapQuery: "Hòn Sơn, Kiên Hải"
+  mapQuery: "Hòn Sơn, Kiên Hải",
+  // false = hotline/Zalo/email ở trên vẫn là số giả: web sẽ ẩn các nút gọi/nhắn của site.
+  // Điền số thật rồi đổi thành true để hiện lại.
+  contactReady: true
 };
 
 window.ISLAND_FACTS = [
