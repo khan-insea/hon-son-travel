@@ -8,7 +8,7 @@ Nguồn (từ thư mục `file skill` của chủ dự án):
 - `marketingskills-main.zip` (Corey Haines, MIT, xem LICENSE-marketingskills): 53 skill
 - `skills-main.zip` (Anthropic skills): 19 skill
 - `impeccable-main.zip`: 1 skill (impeccable)
-- `taste-skill-main.zip`: 1 skill (thư mục taste-skill, tên design-taste-frontend)
+- `taste-skill-main.zip`: 1 skill (design-taste-frontend)
 - `ui-ux-pro-max-skill-main.zip`: 7 skill (ui-ux-pro-max, design, design-system, ui-styling, brand, banner-design, slides)
 
 Mỗi skill là một thư mục `<tên>/SKILL.md` kèm file phụ trợ.
