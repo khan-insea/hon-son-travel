@@ -1,6 +1,8 @@
 /* GET /api/admin/seo : SEO từ Google Search Console + kiểm tra on-page nội bộ (cần đăng nhập).
-   Biến môi trường: GSC_CREDENTIALS = toàn bộ file JSON của service account Google (đặt Sensitive),
-   service account chỉ được thêm vào Search Console với quyền "Restricted" (chỉ xem); phạm vi OAuth chỉ đọc.
+   Hai cách kết nối Google (đều chỉ đọc, phạm vi webmasters.readonly, đặt Sensitive trên Vercel):
+   1) Ưu tiên: OAuth bằng tài khoản Google của chủ dự án: GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET,
+      GSC_OAUTH_REFRESH_TOKEN (dùng khi Search Console không cho thêm service account).
+   2) Dự phòng: GSC_CREDENTIALS = toàn bộ file JSON service account, được thêm vào Search Console quyền "Restricted".
    Tuỳ chọn GSC_SITE_URL (mặc định "<SITE_URL>/", property dạng URL-prefix). */
 "use strict";
 const crypto = require("crypto");
@@ -22,12 +24,20 @@ function creds() {
   } catch (_) { return null; }
 }
 
+function oauthEnv() {
+  const id = process.env.GSC_OAUTH_CLIENT_ID, secret = process.env.GSC_OAUTH_CLIENT_SECRET, refresh = process.env.GSC_OAUTH_REFRESH_TOKEN;
+  return id && secret && refresh ? { id, secret, refresh } : null;
+}
+const mode = () => oauthEnv() ? "oauth" : process.env.GSC_CREDENTIALS ? "service_account" : null;
+
 let tokenCache = null, tokenPending = null;
 function accessToken() {
   if (tokenCache && tokenCache.until > Date.now()) return Promise.resolve(tokenCache.token);
-  if (!tokenPending) tokenPending = fetchToken().finally(() => { tokenPending = null; });
+  if (!tokenPending) tokenPending = (mode() === "oauth" ? fetchOauthToken() : fetchToken()).finally(() => { tokenPending = null; });
   return tokenPending;
 }
+
+/* Service account: tự ký JWT RS256. */
 async function fetchToken() {
   const c = creds();
   const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -46,6 +56,24 @@ async function fetchToken() {
   return j.access_token;
 }
 
+/* OAuth: đổi refresh token của chủ dự án lấy access token (không lưu gì thêm). */
+async function fetchOauthToken() {
+  const o = oauthEnv();
+  const { r } = await timedFetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "refresh_token", client_id: o.id, client_secret: o.secret, refresh_token: o.refresh })
+  });
+  if (!r.ok) {
+    let err = ""; try { err = (await r.json()).error || ""; } catch (_) {}
+    if (err === "invalid_grant") throw new SafeError("Refresh token hết hạn hoặc bị thu hồi: cần cấp quyền lại và cập nhật GSC_OAUTH_REFRESH_TOKEN.");
+    if (err === "invalid_client" || err === "unauthorized_client") throw new SafeError("GSC_OAUTH_CLIENT_ID hoặc GSC_OAUTH_CLIENT_SECRET không đúng.");
+    throw new SafeError(`Google từ chối đổi token (${r.status}).`);
+  }
+  const j = await r.json();
+  tokenCache = { token: j.access_token, until: Date.now() + Math.max(60, (j.expires_in || 3600) - 300) * 1000 };
+  return j.access_token;
+}
+
 async function google(url, body) {
   const token = await accessToken();
   const { r } = await timedFetch(url, {
@@ -53,7 +81,10 @@ async function google(url, body) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined
   }, 15000);
-  if (r.status === 403) throw new SafeError("Service account chưa được thêm vào Search Console, hoặc website chưa được xác minh.");
+  if (r.status === 401) { tokenCache = null; throw new SafeError("Google từ chối token, thử lại sau ít phút."); }
+  if (r.status === 403) throw new SafeError(mode() === "oauth"
+    ? "Tài khoản Google chưa có quyền với property " + SITE + " (hoặc chưa cấp quyền webmasters.readonly)."
+    : "Service account chưa được thêm vào Search Console, hoặc website chưa được xác minh.");
   if (r.status === 404) throw new SafeError("Không thấy property " + SITE + " trong Search Console.");
   if (r.status === 429) throw new SafeError("Google báo vượt hạn mức, thử lại sau.");
   if (!r.ok) throw new SafeError(`Google trả ${r.status}.`);
@@ -106,11 +137,12 @@ async function inspections() {
 }
 
 async function gsc() {
-  if (!process.env.GSC_CREDENTIALS) return { ok: false, reason: "Chưa đặt GSC_CREDENTIALS trên Vercel." };
-  if (!creds()) return { ok: false, reason: "GSC_CREDENTIALS không phải file JSON service account hợp lệ." };
+  const m = mode();
+  if (!m) return { ok: false, reason: "Chưa kết nối: đặt GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET, GSC_OAUTH_REFRESH_TOKEN (hoặc GSC_CREDENTIALS) trên Vercel rồi deploy lại." };
+  if (m === "service_account" && !creds()) return { ok: false, reason: "GSC_CREDENTIALS không phải file JSON service account hợp lệ." };
   try {
     const [sa, sm, ins] = await Promise.all([searchAnalytics(), sitemaps(), inspections()]);
-    return { ok: true, site: SITE, ...sa, sitemaps: sm, inspections: ins };
+    return { ok: true, site: SITE, mode: m, ...sa, sitemaps: sm, inspections: ins };
   } catch (e) { return { ok: false, reason: e instanceof SafeError ? e.message : "Không gọi được Google Search Console." }; }
 }
 

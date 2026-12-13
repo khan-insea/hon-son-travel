@@ -72,6 +72,6 @@ Trang quản trị có mật khẩu, gom tình trạng hoạt động, uptime, d
   - `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`: tạo bằng `node tools/hash_admin_password.js`.
   - `VERCEL_TOKEN`: token Vercel giới hạn team khan-inseas-projects, cho phần Lượt truy cập (Vercel Web Analytics API).
   - `PSI_API_KEY`: khoá Google Cloud chỉ cho PageSpeed Insights API, cho phần Tốc độ.
-  - `GSC_CREDENTIALS`: toàn bộ file JSON của service account Google, được thêm vào Search Console với quyền Restricted, cho phần SEO.
+  - Phần SEO (chọn một): `GSC_OAUTH_CLIENT_ID`, `GSC_OAUTH_CLIENT_SECRET`, `GSC_OAUTH_REFRESH_TOKEN` (OAuth bằng tài khoản Google của chủ dự án, phạm vi webmasters.readonly, được ưu tiên), hoặc `GSC_CREDENTIALS` (file JSON service account, quyền Restricted trong Search Console).
   - `GITHUB_TOKEN`: fine-grained token chỉ đọc cho repo này (Actions, Commit statuses, Contents, Administration, Dependabot alerts, Secret scanning alerts, Metadata: read).
 - Trang và API có `noindex`, không nằm trong sitemap; mọi `/api/admin/*` (trừ đăng nhập) bắt buộc cookie phiên ký HMAC.
