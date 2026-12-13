@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hòn Sơn Travel — Hệ sinh thái du lịch đảo Hòn Sơn</title>
+  <meta name="description" content="Khám phá đảo Hòn Sơn (đặc khu Kiên Hải, An Giang): homestay, resort, nhà hàng hải sản, quán ăn, cà phê, điểm check-in, tour và kinh nghiệm du lịch.">
+  <meta name="theme-color" content="#0b6e8a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Thanh trên -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span>🌊 Đảo Hòn Sơn · đặc khu Kiên Hải, An Giang</span>
+      <span class="topbar__right">
+        <a id="tb-hotline" href="#">📞 Hotline</a>
+        <a id="tb-zalo" href="#" target="_blank" rel="noopener">💬 Zalo</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="#/" class="logo">
+        <span class="logo__mark">⛰️</span>
+        <span class="logo__text"><b id="logo-name">Hòn Sơn Travel</b><small id="logo-tag">Hệ sinh thái du lịch đảo</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#/" data-nav="home">Trang chủ</a>
+        <div class="nav__dd">
+          <button type="button" class="nav__ddbtn">Khám phá ▾</button>
+          <div class="nav__menu" id="nav-cats"></div>
+        </div>
+        <a href="#/danh-muc/homestay" data-nav="luu-tru">Lưu trú</a>
+        <a href="#/danh-muc/nha-hang" data-nav="an-uong">Ăn uống</a>
+        <a href="#/danh-muc/checkin" data-nav="checkin">Check-in</a>
+        <a href="#/blog" data-nav="blog">Blog</a>
+        <a href="#/doi-tac" data-nav="doi-tac">Đối tác</a>
+        <a href="#/lien-he" data-nav="lien-he">Liên hệ</a>
+      </nav>
+      <div class="header__actions">
+        <a href="#/yeu-thich" class="icon-btn" title="Đã lưu">❤️ <span id="fav-count" class="badge">0</span></a>
+        <button class="icon-btn burger" id="burger" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <div class="logo logo--light"><span class="logo__mark">⛰️</span><span class="logo__text"><b class="js-site-name">Hòn Sơn Travel</b><small>Hệ sinh thái du lịch đảo</small></span></div>
+        <p class="muted-light">Kết nối du khách với homestay, nhà hàng, dịch vụ và trải nghiệm bản địa trên đảo Hòn Sơn — hòn đảo yên bình của vùng biển Tây Nam.</p>
+      </div>
+      <div>
+        <h4>Khám phá</h4>
+        <ul id="footer-cats"></ul>
+      </div>
+      <div>
+        <h4>Thông tin</h4>
+        <ul>
+          <li><a href="#/gioi-thieu">Giới thiệu Hòn Sơn</a></li>
+          <li><a href="#/blog">Cẩm nang du lịch</a></li>
+          <li><a href="#/doi-tac">Đăng ký gian hàng</a></li>
+          <li><a href="#/lien-he">Liên hệ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <ul id="footer-contact"></ul>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> <span class="js-site-name">Hòn Sơn Travel</span>. Thông tin danh bạ khảo sát 13/12/2026, vui lòng liên hệ xác nhận trước khi sử dụng dịch vụ.</span>
+    </div>
+  </footer>
+
+  <!-- Nút liên hệ nổi -->
+  <div class="fab">
+    <a id="fab-zalo" class="fab__btn fab__btn--zalo" href="#" target="_blank" rel="noopener" title="Nhắn Zalo">Zalo</a>
+    <a id="fab-call" class="fab__btn fab__btn--call" href="#" title="Gọi hotline">📞</a>
+    <button id="to-top" class="fab__btn fab__btn--top" title="Lên đầu trang">↑</button>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/directory.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
