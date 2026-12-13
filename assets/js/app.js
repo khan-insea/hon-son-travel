@@ -119,9 +119,21 @@
     </article>`;
   }
 
+  // Ảnh bài viết: bản 640px cho thẻ, 1200px cho màn hình lớn; alt rỗng ở thẻ vì tiêu đề đã đi kèm
+  function postImg(p, sizes, lead) {
+    const set = p.imgSm ? `${esc(p.imgSm)} 640w, ${esc(p.img)} 1200w` : "";
+    return `<img src="${esc(p.imgSm || p.img)}"${set ? ` srcset="${set}" sizes="${sizes}"` : ""} alt="${lead ? esc(p.imgAlt || "") : ""}" width="1200" height="675" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  }
+  // Ảnh đầu bài kèm ghi nguồn (bắt buộc với ảnh giấy phép CC BY / CC BY-SA)
+  function postFig(p) {
+    if (!p.img) return "";
+    const c = p.credit || {}, src = safeUrl(c.url);
+    return `<figure class="article__fig">${postImg(p, "(max-width: 860px) 100vw, 820px", true)}
+      ${c.caption ? `<figcaption>Ảnh minh hoạ (không phải Hòn Sơn): ${esc(c.caption)}. Ảnh: ${src ? `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(c.author)}</a>` : esc(c.author)}, ${esc(c.license)}${c.license === "CC0" ? "" : ", đã cắt và nén"}.</figcaption>` : ""}</figure>`;
+  }
   function postCard(p, lg) {
     return `<article class="post-card ${lg ? "post-card--lg" : ""}">
-      <div class="post-card__cover ${p.img ? "" : "post-card__cover--empty"}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ico("i-book")}</div>
+      <div class="post-card__cover ${p.img ? "" : "post-card__cover--empty"}">${p.img ? postImg(p, lg ? "(max-width: 640px) 100vw, 720px" : "(max-width: 640px) 100vw, 400px") : ico("i-book")}</div>
       <div class="card__body">
         <div class="post-meta"><span>${ico("i-cal", "ico--sm")}${fmtDate(p.date)}</span><span>${ico("i-clock", "ico--sm")}${esc(p.read)} đọc</span></div>
         <h3><a href="#/blog/${esc(p.slug)}">${esc(p.title)}</a></h3>
@@ -450,7 +462,7 @@
         <nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › <a href="#/blog">Cẩm nang</a></nav>
         <h1>${esc(p.title)}</h1>
         <div class="byline"><span>${S.name} biên tập</span><span>${ico("i-cal", "ico--sm")}${fmtDate(p.date)}</span><span>${ico("i-clock", "ico--sm")}${esc(p.read)} đọc</span></div></div></section>
-      <div class="container section"><article class="article">${p.body}
+      <div class="container section"><article class="article">${postFig(p)}${p.body}
         <p class="note">Giá vé, giờ tàu và giá thuê xe trong bài chỉ mang tính tham khảo. Vui lòng kiểm tra lại với hãng tàu, cơ sở trước chuyến đi.</p></article>
         ${rel.length ? `<div class="section" style="padding-bottom:0">${sectionHead("Trong bài", "Địa điểm liên quan", "")}<div class="grid">${rel.map(card).join("")}</div></div>` : ""}
         <div class="section" style="padding-bottom:0">${sectionHead("Đọc tiếp", "Bài viết khác", "")}<div class="grid">${more.map(x => postCard(x)).join("")}</div></div></div>`;

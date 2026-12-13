@@ -8,8 +8,10 @@
    - Danh sách địa điểm nằm trong assets/js/directory.js (lấy từ danh bạ Excel).
      Mỗi mục có `status` (Có nguồn chính chủ / Có hồ sơ địa điểm / Có nguồn công khai /
      Cần xác minh) và web hiện nhãn tương ứng.
-   - Ảnh: đặt ảnh vào thư mục assets/img/ rồi điền `img: "assets/img/ten-anh.jpg"`.
+   - Ảnh: đặt ảnh vào thư mục assets/img/ rồi điền `img: "/assets/img/ten-anh.webp"` (có dấu / ở đầu).
      Nếu không có ảnh, web tự vẽ ảnh minh hoạ theo danh mục.
+     Ảnh bài blog: img (1200px), imgSm (640px), imgAlt, credit (nguồn, tác giả, giấy phép).
+     Chỉ dùng ảnh có giấy phép cho phép dùng lại và ghi nguồn; danh sách ở assets/img/CREDITS.md.
    ========================================================================= */
 
 window.SITE = {
@@ -60,6 +62,9 @@ window.CATEGORIES = [
    ------------------------------------------------------------------------- */
 window.POSTS = [
   { slug: "kinh-nghiem-du-lich-hon-son-tu-tuc", title: "Kinh nghiệm du lịch Hòn Sơn tự túc từ A đến Z", cover: "🧭",
+    img: "/assets/img/blog/tau-ca-kien-giang-1200.webp", imgSm: "/assets/img/blog/tau-ca-kien-giang-640.webp",
+    imgAlt: "Tàu cá màu xanh đỏ neo trên biển xanh ngoài khơi Phú Quốc",
+    credit: { caption: "Tàu cá ngoài khơi Phú Quốc, vùng biển Tây Nam", author: "Elmschrat", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Fishing_boat_Phu_Quoc.jpg" },
     date: "2026-12-01", read: "8 phút", tags: ["Kinh nghiệm", "Tự túc"],
     excerpt: "Đi tàu gì, ở đâu, ăn gì, đi đâu chơi — mọi điều cần biết trước chuyến đi đảo Hòn Sơn.",
     body: `
@@ -80,6 +85,9 @@ window.POSTS = [
 <ul><li>Mang tiền mặt, ATM trên đảo rất hạn chế.</li><li>Giữ gìn vệ sinh, không xả rác ra biển.</li><li>Kiểm tra lịch tàu trước 1 ngày vì có thể thay đổi theo thời tiết.</li></ul>
 <p class="note">Thông tin giá và lịch tàu mang tính tham khảo, vui lòng kiểm tra lại trước chuyến đi.</p>` },
   { slug: "lich-trinh-hon-son-2-ngay-1-dem", title: "Lịch trình Hòn Sơn 2 ngày 1 đêm cho nhóm bạn", cover: "🗓️",
+    img: "/assets/img/blog/ben-ca-ba-hon-1200.webp", imgSm: "/assets/img/blog/ben-ca-ba-hon-640.webp",
+    imgAlt: "Bến cá Ba Hòn với hàng tàu cá xanh đỏ và núi đá phía sau",
+    credit: { caption: "Bến cá Ba Hòn, Kiên Lương", author: "Bùi Thụy Đào Nguyên", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:B%E1%BA%BFn_c%C3%A1_Ba_H%C3%B2n.jpg" },
     date: "2026-11-20", read: "5 phút", tags: ["Lịch trình"],
     excerpt: "Lịch trình gọn gàng, đủ leo núi, tắm biển, ăn hải sản và ngắm hoàng hôn.",
     body: `
@@ -98,6 +106,9 @@ window.POSTS = [
 </ul>
 <p>Muốn đi có người dẫn? Xem <a href="#/danh-muc/cong-ty-tour">các công ty tour</a> và <a href="#/danh-muc/tour">trải nghiệm</a> trên đảo.</p>` },
   { slug: "an-gi-o-hon-son", title: "Ăn gì ở Hòn Sơn? 8 món hải sản phải thử", cover: "🦀",
+    img: "/assets/img/blog/hai-san-vn-1200.webp", imgSm: "/assets/img/blog/hai-san-vn-640.webp",
+    imgAlt: "Đĩa nghêu hấp và tôm luộc trên đĩa sứ hoa xanh",
+    credit: { caption: "Đĩa nghêu và tôm ở một quán ăn miền Trung", author: "Ji-Elle", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Coquillages_et_crevettes_au_Vietnam.jpg" },
     date: "2026-11-05", read: "4 phút", tags: ["Ẩm thực"],
     excerpt: "Từ nhum nướng mỡ hành đến gỏi cá trích — hương vị biển Tây đậm đà.",
     body: `
@@ -113,6 +124,9 @@ window.POSTS = [
 </ol>
 <p>Xem <a href="#/danh-muc/nha-hang">nhà hàng hải sản</a> và <a href="#/danh-muc/quan-an">quán ăn</a> trên đảo.</p>` },
   { slug: "6-bai-bien-hon-son", title: "Khám phá 6 bãi biển đẹp của đảo Hòn Sơn", cover: "🏖️",
+    img: "/assets/img/blog/dao-nam-du-1200.webp", imgSm: "/assets/img/blog/dao-nam-du-640.webp",
+    imgAlt: "Vịnh cát nhỏ sóng trắng dưới đồi dừa xanh ở đảo Nam Du",
+    credit: { caption: "Một góc đảo Nam Du, đặc khu Kiên Hải", author: "Nguyenhai314", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Dao_Nam_Du.jpg" },
     date: "2026-10-18", read: "6 phút", tags: ["Check-in", "Bãi biển"],
     excerpt: "Bãi Bàng, Bãi Nhà, Bãi Giếng, Bãi Bấc, Bãi Thiên Tuế… mỗi bãi một vẻ.",
     body: `
