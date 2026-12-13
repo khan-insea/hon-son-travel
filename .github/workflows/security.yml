@@ -1,0 +1,44 @@
+# Kiểm tra bảo mật và toàn vẹn dữ liệu cho mỗi Pull Request vào main.
+# Không dùng action của bên thứ ba (tránh rủi ro chuỗi cung ứng); quyền tối thiểu: chỉ đọc mã nguồn.
+name: security-check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Lấy mã nguồn (git thuần, không lưu token)
+        run: |
+          git init -q src
+          cd src
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - name: Kiểm tra bảo mật, dữ liệu 171 địa điểm, link, secret, header, skills
+        working-directory: src
+        run: node tools/security_check.js
+      - name: Kiểm tra cú pháp JS và Python
+        working-directory: src
+        run: |
+          for f in assets/js/*.js tools/*.js; do node --check "$f"; done
+          python3 -m py_compile tools/import_excel.py
+      - name: Trang tĩnh SEO đã được sinh lại (build_static.js không tạo thay đổi)
+        working-directory: src
+        run: |
+          node tools/build_static.js
+          git status --porcelain
+          test -z "$(git status --porcelain)"

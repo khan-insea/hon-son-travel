@@ -1,0 +1,9 @@
+# Dependabot: theo dõi thư viện Python của công cụ nhập Excel (tools/requirements.txt).
+# Website không dùng npm nên không có mục npm.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/tools"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
