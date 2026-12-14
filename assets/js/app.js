@@ -341,7 +341,7 @@
       return `<section class="area" id="kv-${h.key}" aria-labelledby="kv-${h.key}-h">
         <div class="section__head"><div><span class="kicker">${items.length} địa điểm ghi khu vực này</span><h2 id="kv-${h.key}-h">${esc(h.name)}</h2>${spot && (spot.desc || spot.short) ? `<p>${esc(spot.desc || spot.short)}</p>` : ""}</div>
           <div class="area__links">${spot ? `<a class="btn btn--ghost btn--sm" href="#/dia-diem/${spot.id}">Chi tiết</a><a class="btn btn--ghost btn--sm" href="${esc(placeMaps(spot))}" target="_blank" rel="noopener">${ico("i-nav", "ico--sm")}Google Maps</a>` : ""}</div></div>
-        ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : `<p class="muted">Danh bạ chưa có cơ sở nào ghi khu vực này. Xem thêm ở <a href="#/danh-muc/homestay">Lưu trú</a> hoặc <a href="#/danh-muc/quan-an">Quán ăn</a>.</p>`}
+        ${items.length ? `<div class="grid grid--rail">${items.map(card).join("")}</div>` : `<p class="muted">Danh bạ chưa có cơ sở nào ghi khu vực này. Xem thêm ở <a href="#/danh-muc/homestay">Lưu trú</a> hoặc <a href="#/danh-muc/quan-an">Quán ăn</a>.</p>`}
       </section>`;
     }).join("");
     return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Khu vực</nav>
@@ -412,8 +412,8 @@
           <div class="mapbox" id="mapbox"><div class="map-load">${ico("i-pin", "ico--lg")}<span>Bản đồ chỉ tải khi bạn cần, để trang mở nhanh hơn trên mạng yếu.</span><button type="button" class="btn btn--ghost btn--sm" id="load-map" data-q="${esc(`${it.name}, Hòn Sơn, Kiên Hải, An Giang`)}">Hiện bản đồ</button></div></div>
         </div>
       </div>
-      ${near.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng khu vực", `Ăn, ở, chơi gần ${esc(hub.name)}`, "", moreLink(`#/khu-vuc?k=${hub.key}`, "Xem cả khu vực"))}<div class="grid">${near.map(card).join("")}</div></section>` : ""}
-      ${related.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng danh mục", "Gợi ý gần đó", "", moreLink(`#/danh-muc/${c.slug}`, "Xem tất cả"))}<div class="grid">${related.map(card).join("")}</div></section>` : ""}
+      ${near.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng khu vực", `Ăn, ở, chơi gần ${esc(hub.name)}`, "", moreLink(`#/khu-vuc?k=${hub.key}`, "Xem cả khu vực"))}<div class="grid grid--rail">${near.map(card).join("")}</div></section>` : ""}
+      ${related.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng danh mục", "Gợi ý gần đó", "", moreLink(`#/danh-muc/${c.slug}`, "Xem tất cả"))}<div class="grid grid--rail">${related.map(card).join("")}</div></section>` : ""}
     </div>
     <div class="actionbar" aria-label="Liên hệ nhanh">${callBtns}${mapBtn}</div>`;
   }
@@ -452,7 +452,7 @@
         <div class="byline"><span>${S.name} biên tập</span><span>${ico("i-cal", "ico--sm")}${fmtDate(p.date)}</span><span>${ico("i-clock", "ico--sm")}${esc(p.read)} đọc</span></div></div></section>
       <div class="container section"><article class="article">${p.body}
         <p class="note">Giá vé, giờ tàu và giá thuê xe trong bài chỉ mang tính tham khảo. Vui lòng kiểm tra lại với hãng tàu, cơ sở trước chuyến đi.</p></article>
-        ${rel.length ? `<div class="section" style="padding-bottom:0">${sectionHead("Trong bài", "Địa điểm liên quan", "")}<div class="grid">${rel.map(card).join("")}</div></div>` : ""}
+        ${rel.length ? `<div class="section" style="padding-bottom:0">${sectionHead("Trong bài", "Địa điểm liên quan", "")}<div class="grid grid--rail">${rel.map(card).join("")}</div></div>` : ""}
         <div class="section" style="padding-bottom:0">${sectionHead("Đọc tiếp", "Bài viết khác", "")}<div class="grid">${more.map(x => postCard(x)).join("")}</div></div></div>`;
   }
 
