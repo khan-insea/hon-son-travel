@@ -60,7 +60,7 @@ const inHub = h => L.filter(x => hubOf(x) === h && x.id !== h.spot).sort(byRank)
 const linkify = html => html.replace(/href="(#\/[^"]*)"/g, (_, h) => `href="${realHref(h)}"`);
 
 /* ---------- Khung trang dùng chung (lấy từ index.html) ---------- */
-function headSeo({ title, desc, canonical, type = "website", noindex, jsonld }) {
+function headSeo({ title, desc, canonical, type = "website", noindex, jsonld, image, imageAlt }) {
   return [
     "<!-- seo:start (tự sinh bởi tools/build_static.js, đừng sửa tay) -->",
     `<link rel="canonical" href="${esc(canonical)}">`,
@@ -71,16 +71,18 @@ function headSeo({ title, desc, canonical, type = "website", noindex, jsonld }) 
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(canonical)}">`,
-    `<meta name="twitter:card" content="summary">`,
+    ...(image ? [`<meta property="og:image" content="${esc(url(image))}">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="675">`,
+      `<meta property="og:image:alt" content="${esc(imageAlt || title)}">`] : []),
+    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
     ...(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
     "<!-- seo:end -->"
   ].join("\n  ");
 }
-function page({ title, desc, canonical, type, noindex, jsonld, body }) {
+function page({ title, desc, canonical, type, noindex, jsonld, body, image, imageAlt }) {
   let h = SHELL
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
-    .replace(/<!-- seo:start[\s\S]*?seo:end -->/, headSeo({ title, desc, canonical, type, noindex, jsonld }))
+    .replace(/<!-- seo:start[\s\S]*?seo:end -->/, headSeo({ title, desc, canonical, type, noindex, jsonld, image, imageAlt }))
     .replace(/(href|src)="assets\//g, '$1="/assets/')
     .replace(/href="#\/"/g, 'href="/"')
     .replace(/href="(#\/[^"]*)"/g, (_, x) => `href="${realHref(x)}"`)
@@ -176,16 +178,25 @@ function blogIndex() {
     crumbs([["Trang chủ", "/"], ["Cẩm nang", "/blog/"]])] });
 }
 
+// Ảnh đầu bài + ghi nguồn (giống postFig trong app.js)
+function postFig(p) {
+  if (!p.img) return "";
+  const c = p.credit || {}, src = safeUrl(c.url);
+  const set = p.imgSm ? ` srcset="${esc(p.imgSm)} 640w, ${esc(p.img)} 1200w" sizes="(max-width: 860px) 100vw, 820px"` : "";
+  return `<figure class="article__fig"><img src="${esc(p.imgSm || p.img)}"${set} alt="${esc(p.imgAlt || "")}" width="1200" height="675" fetchpriority="high" decoding="async">
+      ${c.caption ? `<figcaption>Ảnh minh hoạ (không phải Hòn Sơn): ${esc(c.caption)}. Ảnh: ${src ? `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(c.author)}</a>` : esc(c.author)}, ${esc(c.license)}${c.license === "CC0" ? "" : ", đã cắt và nén"}.</figcaption>` : ""}</figure>`;
+}
 function postPage(p) {
   const title = `${p.title} | ${S.name}`;
   const body = `<section class="page-hero"><div class="container" style="max-width:820px">
       <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <a href="/blog/">Cẩm nang</a></nav>
       <h1>${esc(p.title)}</h1><p class="byline">${esc(S.name)} biên tập · ${p.date.split("-").reverse().join("/")} · ${esc(p.read)} đọc</p></div></section>
-    <div class="container section"><article class="article">${linkify(p.body)}
+    <div class="container section"><article class="article">${postFig(p)}${linkify(p.body)}
       <p class="note">Giá vé, giờ tàu và giá thuê xe trong bài chỉ mang tính tham khảo. Vui lòng kiểm tra lại với hãng tàu, cơ sở trước chuyến đi.</p></article>
       <h2>Bài viết khác</h2><ul>${POSTS.filter(x => x.slug !== p.slug).map(x => `<li><a href="${postPath(x.slug)}">${esc(x.title)}</a></li>`).join("")}</ul></div>`;
-  return page({ title, desc: p.excerpt, canonical: url(postPath(p.slug)), type: "article", body, jsonld: [
+  return page({ title, desc: p.excerpt, canonical: url(postPath(p.slug)), type: "article", body, image: p.img, imageAlt: p.imgAlt, jsonld: [
     { "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date,
+      ...(p.img ? { image: url(p.img) } : {}),
       inLanguage: "vi", mainEntityOfPage: url(postPath(p.slug)), author: ORG, publisher: ORG },
     crumbs([["Trang chủ", "/"], ["Cẩm nang", "/blog/"], [p.title, postPath(p.slug)]])] });
 }
