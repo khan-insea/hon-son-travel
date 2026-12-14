@@ -589,7 +589,7 @@
   }
   /* ---------- Cứu hộ · Hỗ trợ ---------- */
   function sosList() {
-    return `<ul class="sos">${SOS.map(p => `<li><a class="sos__btn" href="tel:${p.num}"><b>${p.num}</b><span><strong>${esc(p.name)}</strong><small>${esc(p.desc)}</small></span></a></li>`).join("")}${CONTACT_OK ? `<li><a class="sos__btn sos__btn--site" href="tel:${esc(S.hotlineRaw)}"><b>${ico("i-phone")}</b><span><strong>Hỗ trợ du khách ${esc(S.name)}</strong><small>${esc(S.hotline)}: hỏi đường, tàu, quán ăn, dịch vụ trên đảo (không phải số cấp cứu).</small></span></a></li>` : ""}</ul>`;
+    return `<ul class="sos">${SOS.map(p => `<li><a class="sos__btn" href="tel:${p.num}"><b>${p.num}</b><span><strong>${esc(p.name)}</strong><small>${esc(p.desc)}</small></span></a></li>`).join("")}${CONTACT_OK ? `<li class="sos__site"><a class="sos__btn sos__btn--site" href="tel:${esc(S.hotlineRaw)}"><b>${ico("i-phone")}</b><span><strong>Hỗ trợ du khách: <span class="nowrap">${esc(S.hotline)}</span></strong><small>Hỏi đường, tàu, quán ăn, dịch vụ trên đảo. Không phải số cấp cứu.</small></span></a></li>` : ""}</ul>`;
   }
   function support() {
     return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Cứu hộ · Hỗ trợ</nav>
