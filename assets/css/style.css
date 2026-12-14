@@ -463,3 +463,9 @@ body.is-detail .fab__btn--zalo,body.is-detail .fab__btn--call{display:none}
 .sos__btn small{display:block;color:var(--muted);font-size:var(--fs-2);line-height:1.45}
 .nav > a{white-space:nowrap}
 .sos__btn .nowrap{white-space:nowrap;padding:0}
+/* Thẻ cứu hộ: 5 thẻ một hàng ngang trên máy tính, số ở trên, chữ ở dưới */
+@media (min-width:1000px){
+  .sos{grid-template-columns:repeat(5,1fr)}
+  .sos li.sos__site{grid-column:auto}
+  .sos__btn{flex-direction:column;gap:var(--s-3)}
+}

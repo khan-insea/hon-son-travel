@@ -594,8 +594,8 @@
   function support() {
     return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Cứu hộ · Hỗ trợ</nav>
       <h1>${ico("i-phone", "ico--lg")}Số điện thoại cứu hộ, hỗ trợ ở Hòn Sơn</h1><p>Lưu sẵn trước khi ra đảo. Các số khẩn cấp miễn phí, gọi được 24/7 từ mọi mạng di động.</p></div></section>
-    <div class="container section" style="max-width:820px">
-      ${sosList()}
+    <div class="container section" style="padding-bottom:0">${sosList()}</div>
+    <div class="container" style="max-width:820px;padding-bottom:var(--s-8)">
       <div class="notice notice--info">${ico("i-info")}<span>Số của trạm y tế, đồn biên phòng và cảng trên đảo đang được thu thập. Chúng tôi chỉ đăng khi có nguồn chính thức.</span></div>
       <h2>Mẹo an toàn trên đảo</h2>
       <ul>
