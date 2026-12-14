@@ -1,7 +1,13 @@
 /* Hòn Sơn Travel: ứng dụng 1 trang (không cần server, mở index.html là chạy) */
 (function () {
   "use strict";
-  const S = window.SITE, CATS = window.CATEGORIES, L = window.LISTINGS, POSTS = window.POSTS;
+  const S = window.SITE, POSTS = window.POSTS;
+  // Lưu trú (danh mục hidden) và địa điểm trong HIDDEN_LISTINGS không hiển thị ở bất kỳ đâu trên web
+  const CATS = window.CATEGORIES.filter(c => !c.hidden);
+  const HIDDEN_IDS = new Set(window.HIDDEN_LISTINGS || []);
+  const L = window.LISTINGS.filter(x => CATS.some(c => c.slug === x.cat) && !HIDDEN_IDS.has(x.id));
+  const isHiddenId = id => !L.some(x => x.id === id) && window.LISTINGS.some(x => x.id === id);
+  const isHiddenCat = slug => window.CATEGORIES.some(c => c.slug === slug && c.hidden);
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const app = $("#app");
@@ -39,24 +45,20 @@
   const placeMaps = it => safeUrl(it.maps) || mapsUrl(`${it.name} Hòn Sơn An Giang`);
   const fmtDate = d => new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(d));
   const byRank = (a, b) => st(a).rank - st(b).rank || (b.phone ? 1 : 0) - (a.phone ? 1 : 0);
-  const GROUPS = [
-    { key: "kham-pha", name: "Khám phá", desc: "Đỉnh núi, bãi biển, góc ngắm hoàng hôn." },
-    { key: "luu-tru", name: "Ở đâu", desc: "Homestay nhà dân, nhà nghỉ gần cảng, resort ven biển." },
-    { key: "an-uong", name: "Ăn gì", desc: "Hải sản tươi, món bản địa, cà phê view biển." },
-    { key: "dich-vu", name: "Đi lại và trải nghiệm", desc: "Tàu cao tốc, thuê xe, lặn ngắm san hô, tour." }
-  ];
+  const GROUPS = window.SECTIONS;
+  const SOS = window.SUPPORT_PHONES || [];
   const countIn = slug => L.filter(x => x.cat === slug).length;
   // URL thật (trang tĩnh cho SEO) của địa điểm, dùng khi chia sẻ
   const listingUrl = id => location.origin + "/dia-diem/" + id + "/";
   // Trang tĩnh /dia-diem/<id>/, /danh-muc/<slug>/, /blog/... mở đúng nội dung khi chưa có #/
-  const pathRoute = () => { const p = location.pathname.replace(/\/+$/, ""); return /^\/(dia-diem|danh-muc|blog|khu-vuc)(\/|$)/.test(p) ? p : ""; };
+  const pathRoute = () => { const p = location.pathname.replace(/\/+$/, ""); return /^\/(dia-diem|danh-muc|blog|khu-vuc|ho-tro)(\/|$)/.test(p) ? p : ""; };
   // Khu vực trên đảo (data.js AREA_GUIDE): gom địa điểm theo trường area
   const AG = window.AREA_GUIDE || [];
   const hubOf = it => it && it.area && !offIsland(it) ? AG.find(h => h.match.some(m => it.area.includes(m))) : null;
   const inHub = h => L.filter(x => hubOf(x) === h && x.id !== h.spot).sort(byRank);
-  // Hỏi phòng / đặt chỗ: soạn sẵn tin nhắn, website không lưu
-  const BOOK = { homestay: "room", "khach-san": "room", resort: "room", "nha-hang": "table", "quan-an": "table", tour: "tour", "cong-ty-tour": "tour", "dich-vu": "svc" };
-  const BOOK_TXT = { room: ["Hỏi phòng trống", "phòng trống", "Ngày nhận phòng", "Ngày trả phòng"], table: ["Đặt bàn", "đặt bàn", "Ngày đến", ""], tour: ["Hỏi lịch tour", "tour", "Ngày khởi hành", "Ngày về"], svc: ["Hỏi dịch vụ", "dịch vụ", "Ngày cần", "Đến ngày"] };
+  // Đặt chỗ: soạn sẵn tin nhắn, website không lưu (không có hỏi phòng: web không giới thiệu lưu trú)
+  const BOOK = { "ve-tau": "ticket", "nha-hang": "table", "quan-an": "table", tour: "tour", "cong-ty-tour": "tour", "dich-vu": "svc" };
+  const BOOK_TXT = { ticket: ["Hỏi vé tàu", "vé tàu", "Ngày đi", "Ngày về"], table: ["Đặt bàn", "đặt bàn", "Ngày đến", ""], tour: ["Hỏi lịch tour", "tour", "Ngày khởi hành", "Ngày về"], svc: ["Hỏi dịch vụ", "dịch vụ", "Ngày cần", "Đến ngày"] };
 
   /* ---------- Tiêu đề và mô tả trang ---------- */
   const DEFAULT_DESC = $('meta[name="description"]').getAttribute("content");
@@ -143,7 +145,7 @@
   }
 
   const catTile = c => `<a class="cat" href="#/danh-muc/${c.slug}">${catIco(c.slug)}<span><b>${esc(c.name)}</b><small>${countIn(c.slug)} địa điểm</small></span></a>`;
-  const groupCard = g => `<div class="pgroup"><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p><ul>${CATS.filter(c => c.group === g.key).map(c => `<li><a href="#/danh-muc/${c.slug}">${catIco(c.slug)}${esc(c.name)}<small>${countIn(c.slug)}</small></a></li>`).join("")}</ul></div>`;
+  const groupCard = g => { const cs = CATS.filter(c => c.group === g.key); return `<div class="pgroup"><h3><a href="${g.href}">${esc(g.name)}</a></h3><p>${esc(g.desc)}</p><ul>${cs.length ? cs.map(c => `<li><a href="#/danh-muc/${c.slug}">${catIco(c.slug)}${esc(c.name)}<small>${countIn(c.slug)}</small></a></li>`).join("") : SOS.map(p => `<li><a href="tel:${p.num}">${ico("i-phone")}${esc(p.name)}<small>${p.num}</small></a></li>`).join("")}</ul></div>`; };
   const ridge = `<svg class="hero__ridge" viewBox="0 0 640 200" aria-hidden="true"><path d="M0 200 L70 140 L120 160 L190 80 L250 140 L320 40 L390 130 L440 100 L500 150 L560 120 L640 170 V200 Z" fill="currentColor"/></svg>`;
   const sectionHead = (kicker, title, desc, more) => `<div class="section__head"><div><span class="kicker">${kicker}</span><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ""}</div>${more || ""}</div>`;
   const moreLink = (href, label) => `<a class="link-more" href="${href}">${label}${ico("i-arrow", "ico--sm")}</a>`;
@@ -158,18 +160,19 @@
     <section class="hero">${ridge}
       <div class="container hero__inner">
         <p class="hero__kicker">Đảo Hòn Sơn · vùng biển Tây Nam</p>
-        <h1>Hòn Sơn: ăn gì, ở đâu, chơi gì?</h1>
-        <p class="lead">Cẩm nang và danh bạ ${L.length} địa điểm trên đảo: chỗ ở, quán ăn, tàu ra đảo, điểm check-in. Mỗi địa điểm ghi rõ nguồn thông tin.</p>
+        <h1>Hòn Sơn: ăn gì, chơi gì, đi lại thế nào?</h1>
+        <p class="lead">Cẩm nang và danh bạ ${L.length} địa điểm trên đảo: vé tàu, quán ăn, trải nghiệm, thuê xe, điểm chụp ảnh và số cứu hộ. Mỗi địa điểm ghi rõ nguồn thông tin.</p>
         <form class="search" id="home-search" role="search">
           <label class="sr-only" for="hs-q">Từ khoá</label>
-          <input id="hs-q" name="q" placeholder="Tìm homestay, quán hải sản, bãi biển…" autocomplete="off">
+          <input id="hs-q" name="q" placeholder="Tìm quán hải sản, bãi biển, lặn san hô…" autocomplete="off">
           <label class="sr-only" for="hs-cat">Danh mục</label>
           <select id="hs-cat" name="cat"><option value="">Tất cả danh mục</option>${CATS.map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select>
           <button class="btn btn--primary" type="submit">${ico("i-search")}Tìm</button>
         </form>
         <div class="hero__quick">
-          <a class="btn btn--on-dark btn--sm" href="#/danh-muc/dich-vu">${catIco("dich-vu", "ico--sm")}Tàu ra đảo</a>
-          <a class="btn btn--on-dark btn--sm" href="#/danh-muc/homestay">${catIco("homestay", "ico--sm")}Tìm chỗ ở</a>
+          <a class="btn btn--on-dark btn--sm" href="#/danh-muc/ve-tau">${catIco("ve-tau", "ico--sm")}Vé tàu</a>
+          <a class="btn btn--on-dark btn--sm" href="#/danh-muc/nha-hang">${catIco("nha-hang", "ico--sm")}Ăn gì</a>
+          <a class="btn btn--on-dark btn--sm" href="#/ho-tro">${ico("i-phone", "ico--sm")}Số cứu hộ</a>
           <a class="btn btn--on-dark btn--sm" href="#/blog/lich-trinh-hon-son-2-ngay-1-dem">${ico("i-cal", "ico--sm")}Lịch trình 2N1Đ</a>
         </div>
         <div class="facts">${window.ISLAND_FACTS.map(f => `<div class="fact"><b>${esc(f.value)}</b><small>${esc(f.label)}</small></div>`).join("")}</div>
@@ -182,29 +185,34 @@
     </div></section>
 
     <section class="section section--sand"><div class="container">
-      ${sectionHead("Khám phá", "7 đỉnh núi và 6 bãi biển", "Từ đỉnh Ma Thiên Lãnh đến bãi Bàng cát trắng.", moreLink("#/danh-muc/checkin", `Tất cả ${countIn("checkin")} điểm check-in`))}
+      ${sectionHead("Chụp ảnh · Check-in", "7 đỉnh núi và 6 bãi biển", "Từ đỉnh Ma Thiên Lãnh đến bãi Bàng cát trắng.", moreLink("#/danh-muc/checkin", `Tất cả ${countIn("checkin")} điểm check-in`))}
       <div class="rail">${checkins.map(card).join("")}</div>
-      <p style="margin:var(--s-4) 0 0">${moreLink("#/khu-vuc", "Xem ăn, ở gần từng bãi biển")}</p>
+      <p style="margin:var(--s-4) 0 0">${moreLink("#/khu-vuc", "Xem ăn, chơi gần từng bãi biển")}</p>
     </div></section>
 
     <section class="section"><div class="container">
-      ${sectionHead("Ở đâu", "Lưu trú trên đảo", "Cơ sở có nguồn rõ và hotline công khai được xếp trước.", moreLink("#/danh-muc/homestay", "Xem homestay, nhà nghỉ, resort"))}
-      <div class="rail">${pick(["homestay", "khach-san", "resort"]).map(card).join("")}</div>
+      ${sectionHead("Giải trí", "Chơi gì ở Hòn Sơn?", "Lặn ngắm san hô, câu mực đêm, trekking, tour làng chài.", moreLink("#/danh-muc/tour", "Xem trải nghiệm và công ty tour"))}
+      <div class="rail">${pick(["tour"]).map(card).join("")}</div>
     </div></section>
 
     <section class="section section--sand"><div class="container">
-      ${sectionHead("Ăn gì", "Hải sản, quán nhà và cà phê", "Nhum, tôm tích, gỏi cá trích, bún nghệ buổi sáng.", moreLink("#/danh-muc/nha-hang", "Xem nhà hàng, quán ăn, cà phê"))}
+      ${sectionHead("Ăn uống", "Hải sản, quán nhà và cà phê", "Nhum, tôm tích, gỏi cá trích, bún nghệ buổi sáng.", moreLink("#/danh-muc/nha-hang", "Xem nhà hàng, quán ăn, cà phê"))}
       <div class="rail">${pick(["nha-hang", "quan-an", "cafe"]).map(card).join("")}</div>
     </div></section>
 
     <section class="section"><div class="container">
-      ${sectionHead("Đi lại", "Ra đảo Hòn Sơn như thế nào?", "Bốn bước, thông tin tham khảo. Kiểm tra lịch tàu trước chuyến đi.", moreLink("#/danh-muc/dich-vu", "Hãng tàu và dịch vụ vận chuyển"))}
+      ${sectionHead("Vé tàu · Đi lại", "Ra đảo Hòn Sơn như thế nào?", "Bốn bước, thông tin tham khảo. Kiểm tra lịch tàu trước chuyến đi.", moreLink("#/danh-muc/ve-tau", "Hãng tàu và nơi đặt vé"))}
       <ol class="steps">
         <li class="step"><h3>Đến Rạch Giá</h3><p>Xe khách giường nằm từ TP.HCM khoảng 5–6 giờ, hoặc bay đến sân bay Rạch Giá.</p></li>
         <li class="step"><h3>Tàu cao tốc</h3><p>Rạch Giá đến Hòn Sơn khoảng 1,5 giờ, giá tham khảo khoảng 160.000đ/lượt.</p></li>
-        <li class="step"><h3>Thuê xe máy</h3><p>Nhận xe tại cảng Bãi Nhà, khoảng 200.000đ/ngày, đi vòng đảo.</p></li>
+        <li class="step"><h3><a href="#/danh-muc/dich-vu">Thuê xe máy</a></h3><p>Nhận xe tại cảng Bãi Nhà, khoảng 200.000đ/ngày, đi vòng đảo.</p></li>
         <li class="step"><h3>Tận hưởng</h3><p>Leo núi, tắm biển, ăn hải sản, ngắm hoàng hôn trên biển Tây.</p></li>
       </ol>
+    </div></section>
+
+    <section class="section section--sand"><div class="container">
+      ${sectionHead("Cứu hộ · Hỗ trợ", "Gặp sự cố trên đảo, gọi ngay", "Số khẩn cấp toàn quốc, miễn phí, gọi được 24/7.", moreLink("#/ho-tro", "Xem trang cứu hộ và hỗ trợ"))}
+      ${sosList()}
     </div></section>
 
     <section class="section section--sea"><div class="container trust">
@@ -225,7 +233,7 @@
     </div></section>
 
     <section class="section"><div class="container">
-      <div class="cta"><div><h2>Bạn kinh doanh tại Hòn Sơn?</h2><p>Đưa homestay, quán ăn, dịch vụ của bạn đến du khách. Gói cơ bản miễn phí.</p></div>
+      <div class="cta"><div><h2>Bạn kinh doanh tại Hòn Sơn?</h2><p>Đưa quán ăn, dịch vụ, trải nghiệm của bạn đến du khách. Gói cơ bản miễn phí.</p></div>
         <a class="btn btn--primary" href="#/doi-tac">Đăng ký gian hàng${ico("i-arrow", "ico--sm")}</a></div>
     </div></section>`;
   }
@@ -238,6 +246,7 @@
   ];
   function listing(slug, params) {
     const c = slug ? catBy[slug] : null;
+    if (slug && isHiddenCat(slug)) return noLodging();
     if (slug && !c) return notFound();
     const group = c ? CATS.filter(x => x.group === c.group) : [];
     const flags = (params.get("f") || "").split(",").filter(Boolean);
@@ -266,6 +275,7 @@
     </div>`;
   }
   function bindListing(slug) {
+    if (!$("#f-q")) return; // trang "chỗ ở không còn trên web" không có bộ lọc
     const run = () => {
       const qRaw = $("#f-q").value, q = norm(qRaw), area = $("#f-area").value, sort = $("#f-sort").value;
       const cat = slug || ($("#f-cat") ? $("#f-cat").value : "");
@@ -291,7 +301,7 @@
     run();
   }
 
-  /* ---------- Hỏi phòng / đặt chỗ (soạn tin nhắn Zalo/SMS, không lưu) ---------- */
+  /* ---------- Đặt chỗ (soạn tin nhắn Zalo/SMS, không lưu) ---------- */
   function bookBox(it) {
     const kind = BOOK[it.cat];
     if (!kind || (!it.phone && !CONTACT_OK)) return "";
@@ -307,7 +317,7 @@
         </div>
         <div class="form__row">
           <label>Số người<input type="number" name="people" min="1" max="200" value="2" inputmode="numeric" required></label>
-          <label>Ghi chú <small>(không bắt buộc)</small><input name="note" maxlength="200" placeholder="${kind === "room" ? "VD: phòng view biển, có trẻ nhỏ" : "VD: đi cùng trẻ nhỏ"}"></label>
+          <label>Ghi chú <small>(không bắt buộc)</small><input name="note" maxlength="200" placeholder="VD: đi cùng trẻ nhỏ"></label>
         </div>
         <p class="book__err" id="book-err" role="alert"></p>
         <div class="book__btns">
@@ -353,14 +363,14 @@
       return `<section class="area" id="kv-${h.key}" aria-labelledby="kv-${h.key}-h">
         <div class="section__head"><div><span class="kicker">${items.length} địa điểm ghi khu vực này</span><h2 id="kv-${h.key}-h">${esc(h.name)}</h2>${spot && (spot.desc || spot.short) ? `<p>${esc(spot.desc || spot.short)}</p>` : ""}</div>
           <div class="area__links">${spot ? `<a class="btn btn--ghost btn--sm" href="#/dia-diem/${spot.id}">Chi tiết</a><a class="btn btn--ghost btn--sm" href="${esc(placeMaps(spot))}" target="_blank" rel="noopener">${ico("i-nav", "ico--sm")}Google Maps</a>` : ""}</div></div>
-        ${items.length ? `<div class="grid grid--rail">${items.map(card).join("")}</div>` : `<p class="muted">Danh bạ chưa có cơ sở nào ghi khu vực này. Xem thêm ở <a href="#/danh-muc/homestay">Lưu trú</a> hoặc <a href="#/danh-muc/quan-an">Quán ăn</a>.</p>`}
+        ${items.length ? `<div class="grid grid--rail">${items.map(card).join("")}</div>` : `<p class="muted">Danh bạ chưa có cơ sở nào ghi khu vực này. Xem thêm ở <a href="#/danh-muc/quan-an">Quán ăn</a> hoặc <a href="#/danh-muc/tour">Trải nghiệm</a>.</p>`}
       </section>`;
     }).join("");
     return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Khu vực</nav>
-      <h1>${ico("i-pin", "ico--lg")}Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, ở, chơi gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
+      <h1>${ico("i-pin", "ico--lg")}Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, chơi, chụp ảnh gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
       <div class="container section">
         <nav class="chips" aria-label="Chọn khu vực">${AG.map(h => `<a class="chip" href="#/khu-vuc?k=${h.key}" data-k="${h.key}">${esc(h.name)}</a>`).join("")}</nav>
-        <div class="notice notice--info">${ico("i-info")}<span>Khu vực lấy theo danh bạ khảo sát. Toạ độ chính xác đang được thu thập, nên bản đồ hiện mở Google Maps theo tên. Còn ${noArea} địa điểm trên đảo chưa ghi khu vực, bạn có thể xem theo <a href="#/danh-muc/homestay">danh mục</a>.</span></div>
+        <div class="notice notice--info">${ico("i-info")}<span>Khu vực lấy theo danh bạ khảo sát. Toạ độ chính xác đang được thu thập, nên bản đồ hiện mở Google Maps theo tên. Còn ${noArea} địa điểm trên đảo chưa ghi khu vực, bạn có thể xem theo <a href="#/tim-kiem">danh mục</a>.</span></div>
         ${blocks}
       </div>`;
   }
@@ -371,7 +381,7 @@
 
   /* ---------- Chi tiết ---------- */
   function detail(id) {
-    const it = L.find(x => x.id === id); if (!it) return notFound();
+    const it = L.find(x => x.id === id); if (!it) return isHiddenId(id) ? noLodging() : notFound();
     const c = catBy[it.cat];
     const related = L.filter(x => x.cat === it.cat && x.id !== it.id)
       .sort((a, b) => (a.area === it.area && it.area ? -1 : 0) - (b.area === it.area && it.area ? -1 : 0) || st(a).rank - st(b).rank).slice(0, 4);
@@ -424,7 +434,7 @@
           <div class="mapbox" id="mapbox"><div class="map-load">${ico("i-pin", "ico--lg")}<span>Bản đồ chỉ tải khi bạn cần, để trang mở nhanh hơn trên mạng yếu.</span><button type="button" class="btn btn--ghost btn--sm" id="load-map" data-q="${esc(`${it.name}, Hòn Sơn, Kiên Hải, An Giang`)}">Hiện bản đồ</button></div></div>
         </div>
       </div>
-      ${near.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng khu vực", `Ăn, ở, chơi gần ${esc(hub.name)}`, "", moreLink(`#/khu-vuc?k=${hub.key}`, "Xem cả khu vực"))}<div class="grid grid--rail">${near.map(card).join("")}</div></section>` : ""}
+      ${near.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng khu vực", `Ăn, chơi gần ${esc(hub.name)}`, "", moreLink(`#/khu-vuc?k=${hub.key}`, "Xem cả khu vực"))}<div class="grid grid--rail">${near.map(card).join("")}</div></section>` : ""}
       ${related.length ? `<section class="section" style="padding-bottom:0">${sectionHead("Cùng danh mục", "Gợi ý gần đó", "", moreLink(`#/danh-muc/${c.slug}`, "Xem tất cả"))}<div class="grid grid--rail">${related.map(card).join("")}</div></section>` : ""}
     </div>
     <div class="actionbar" aria-label="Liên hệ nhanh">${callBtns}${mapBtn}</div>`;
@@ -445,7 +455,7 @@
   }
 
   /* ---------- Blog ---------- */
-  const POST_CATS = { "an-gi-o-hon-son": ["nha-hang", "quan-an"], "6-bai-bien-hon-son": ["checkin"], "lich-trinh-hon-son-2-ngay-1-dem": ["dich-vu", "homestay"], "kinh-nghiem-du-lich-hon-son-tu-tuc": ["dich-vu", "homestay"] };
+  const POST_CATS = { "an-gi-o-hon-son": ["nha-hang", "quan-an"], "6-bai-bien-hon-son": ["checkin"], "lich-trinh-hon-son-2-ngay-1-dem": ["tour", "dich-vu"], "kinh-nghiem-du-lich-hon-son-tu-tuc": ["ve-tau", "dich-vu"] };
   const blogList = () => `
     <section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Cẩm nang</nav>
       <h1>${ico("i-book", "ico--lg")}Cẩm nang du lịch Hòn Sơn</h1><p>Kinh nghiệm, lịch trình, ẩm thực và câu chuyện trên đảo.</p></div></section>
@@ -471,7 +481,7 @@
   /* ---------- Đối tác ---------- */
   const partner = () => `
     <section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Đối tác</nav>
-      <h1>${ico("i-store", "ico--lg")}Trở thành đối tác của ${esc(S.name)}</h1><p>Homestay, nhà hàng, quán ăn, cà phê, tour, cho thuê xe… trên đảo Hòn Sơn đều có thể đăng ký.</p></div></section>
+      <h1>${ico("i-store", "ico--lg")}Trở thành đối tác của ${esc(S.name)}</h1><p>Nhà hàng, quán ăn, cà phê, tour, trải nghiệm, cho thuê xe… trên đảo Hòn Sơn đều có thể đăng ký.</p></div></section>
     <div class="container section">
       <div class="plans">${window.PLANS.map(p => `<div class="plan ${p.featured ? "plan--featured" : ""}"><h3>${esc(p.name)}</h3><div class="p">${esc(p.price)}</div><ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a href="#dang-ky" class="btn ${p.featured ? "btn--primary" : "btn--ghost"}" data-plan="${esc(p.name)}">Chọn gói này</a></div>`).join("")}</div>
       <div class="split" style="margin-top:var(--s-7);align-items:start" id="dang-ky">
@@ -516,7 +526,7 @@
 
   /* ---------- Liên hệ / Giới thiệu / Yêu thích ---------- */
   const contact = () => `
-    <section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Liên hệ</nav><h1>${ico("i-mail", "ico--lg")}Liên hệ</h1><p>Cần tư vấn lịch trình, đặt phòng, đặt tour? Nhắn cho chúng tôi.</p></div></section>
+    <section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Liên hệ</nav><h1>${ico("i-mail", "ico--lg")}Liên hệ</h1><p>Cần tư vấn lịch trình, vé tàu, đặt tour? Nhắn cho chúng tôi.</p></div></section>
     <div class="container section split" style="align-items:start">
       <div>
         ${CONTACT_OK ? `<ul class="info-list" style="font-size:var(--fs-3)">
@@ -532,7 +542,7 @@
         <h2 style="font-size:var(--fs-5)">Soạn lời nhắn</h2>
         <div class="form__row"><label>Họ tên *<input class="input" name="name" required maxlength="80" autocomplete="name"></label><label>Số điện thoại *<input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{9,15}"></label></div>
         <div class="form__row"><label>Ngày dự kiến<input class="input" name="date" type="date"></label><label>Số người<input class="input" name="people" type="number" min="1" max="200" value="2" inputmode="numeric"></label></div>
-        <label>Bạn cần hỗ trợ gì?<textarea class="input" name="msg" rows="4" maxlength="1000" placeholder="VD: Tư vấn homestay gần Bãi Bàng cho 4 người…"></textarea></label>
+        <label>Bạn cần hỗ trợ gì?<textarea class="input" name="msg" rows="4" maxlength="1000" placeholder="VD: Tư vấn tour lặn ngắm san hô cho 4 người…"></textarea></label>
         <button class="btn btn--primary" type="submit">${CONTACT_OK ? "Sao chép và mở Zalo" : "Sao chép lời nhắn"}</button>
         <small class="muted">Form không tự gửi đi: nội dung được sao chép để bạn dán vào Zalo${CONTACT_OK ? "" : " khi kênh liên hệ được công bố"}.</small>
       </form>
@@ -543,7 +553,7 @@
       <p>Hòn Sơn (còn gọi là Hòn Sơn Rái, đảo Lại Sơn) là hòn đảo yên bình nằm ở vùng biển Tây Nam, thuộc <b>đặc khu Kiên Hải, tỉnh An Giang</b> (trước đây thuộc xã Lại Sơn, huyện Kiên Hải, tỉnh Kiên Giang). Đảo có diện tích khoảng <b>11,5 km²</b>, cách thành phố Rạch Giá khoảng <b>65 km</b> theo đường chim bay.</p>
       <p>Hòn Sơn nổi tiếng với vẻ đẹp hoang sơ, <b>7 đỉnh núi</b>, trong đó cao nhất là <a href="#/dia-diem/dinh-ma-thien-lanh">Ma Thiên Lãnh</a> (khoảng 450 m), và <b>6 bãi biển</b> trong xanh như Bãi Bàng, Bãi Nhà, Bãi Giếng, Bãi Bấc, Bãi Thiên Tuế. Cuộc sống người dân chủ yếu gắn với nghề biển, mang đến cho du khách những trải nghiệm làng chài mộc mạc và hải sản tươi ngon.</p>
       <h2>Sứ mệnh của ${esc(S.name)}</h2>
-      <p>Giúp du khách dễ dàng tìm chỗ ở, quán ăn, dịch vụ và trải nghiệm; đồng thời giúp người dân, hộ kinh doanh trên đảo tiếp cận khách du lịch, phát triển du lịch bền vững, giữ gìn vẻ hoang sơ của đảo.</p>
+      <p>Giúp du khách dễ dàng tìm vé tàu, quán ăn, dịch vụ và trải nghiệm; đồng thời giúp người dân, hộ kinh doanh trên đảo tiếp cận khách du lịch, phát triển du lịch bền vững, giữ gìn vẻ hoang sơ của đảo.</p>
       <div class="mapbox"><iframe src="${mapsEmbed(S.mapQuery)}" loading="lazy" title="Bản đồ đảo Hòn Sơn" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     </article>
     <div class="section" style="padding-bottom:0">${sectionHead("Danh mục", "Khám phá theo nhu cầu", "")}<div class="cats">${CATS.map(catTile).join("")}</div></div></div>`;
@@ -557,7 +567,7 @@
         <button type="button" class="btn btn--ghost btn--sm" id="trip-copy">${ico("i-copy", "ico--sm")}Sao chép</button>
         <button type="button" class="btn btn--ghost btn--sm" id="trip-clear">${ico("i-trash", "ico--sm")}<span>Xoá tất cả</span></button>
       </div>
-      ${GROUPS.map(g => { const gi = items.filter(x => (catBy[x.cat] || {}).group === g.key); return gi.length ? `<section class="trip-group"><h2>${catIco(CATS.find(c => c.group === g.key).slug)}${esc(g.name)} <small class="muted">(${gi.length})</small></h2><div class="grid">${gi.map(card).join("")}</div></section>` : ""; }).join("")}
+      ${GROUPS.map(g => { const gi = items.filter(x => (catBy[x.cat] || {}).group === g.key); return gi.length ? `<section class="trip-group"><h2>${catIco(gi[0].cat)}${esc(g.name)} <small class="muted">(${gi.length})</small></h2><div class="grid">${gi.map(card).join("")}</div></section>` : ""; }).join("")}
     </div>`;
   }
   function bindFavorites() {
@@ -577,6 +587,27 @@
       setTimeout(() => { if (clr.isConnected) { delete clr.dataset.confirm; clr.querySelector("span").textContent = "Xoá tất cả"; } }, 4000);
     });
   }
+  /* ---------- Cứu hộ · Hỗ trợ ---------- */
+  function sosList() {
+    return `<ul class="sos">${SOS.map(p => `<li><a class="sos__btn" href="tel:${p.num}"><b>${p.num}</b><span><strong>${esc(p.name)}</strong><small>${esc(p.desc)}</small></span></a></li>`).join("")}${CONTACT_OK ? `<li><a class="sos__btn sos__btn--site" href="tel:${esc(S.hotlineRaw)}"><b>${ico("i-phone")}</b><span><strong>Hỗ trợ du khách ${esc(S.name)}</strong><small>${esc(S.hotline)}: hỏi đường, tàu, quán ăn, dịch vụ trên đảo (không phải số cấp cứu).</small></span></a></li>` : ""}</ul>`;
+  }
+  function support() {
+    return `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="#/">Trang chủ</a> › Cứu hộ · Hỗ trợ</nav>
+      <h1>${ico("i-phone", "ico--lg")}Số điện thoại cứu hộ, hỗ trợ ở Hòn Sơn</h1><p>Lưu sẵn trước khi ra đảo. Các số khẩn cấp miễn phí, gọi được 24/7 từ mọi mạng di động.</p></div></section>
+    <div class="container section" style="max-width:820px">
+      ${sosList()}
+      <div class="notice notice--info">${ico("i-info")}<span>Số của trạm y tế, đồn biên phòng và cảng trên đảo đang được thu thập. Chúng tôi chỉ đăng khi có nguồn chính thức.</span></div>
+      <h2>Mẹo an toàn trên đảo</h2>
+      <ul>
+        <li>Báo cho chủ nhà hoặc người quen lịch trình khi leo Ma Thiên Lãnh hoặc đi bãi vắng; mang theo nước và điện thoại đầy pin.</li>
+        <li>Không tắm biển khi có sóng lớn, cờ báo nguy hiểm hoặc sau khi uống rượu bia.</li>
+        <li>Mùa mưa bão (khoảng tháng 6–10) tàu có thể huỷ chuyến: hỏi <a href="#/danh-muc/ve-tau">hãng tàu</a> trước 1 ngày.</li>
+        <li>Mang tiền mặt dự phòng vì ATM trên đảo rất hạn chế.</li>
+      </ul>
+    </div>`;
+  }
+  // Link cũ tới chỗ ở (homestay, khách sạn, resort): web không còn giới thiệu lưu trú
+  const noLodging = () => { setMeta(`Hòn Sơn Travel không giới thiệu chỗ ở | ${S.name}`); return `<div class="container empty" style="padding:var(--s-9) 0"><h1 style="font-family:var(--font-display)">Mục chỗ ở không còn trên web</h1><p>Hòn Sơn Travel chỉ giới thiệu ăn uống, vui chơi, vé tàu và tiện ích trên đảo. Bạn vui lòng liên hệ và đặt phòng trực tiếp với chủ homestay, nhà nghỉ.</p><a class="btn btn--sea" href="#/">Về trang chủ</a></div>`; };
   const notFound = () => { setMeta(`Không tìm thấy trang | ${S.name}`); return `<div class="container empty" style="padding:var(--s-9) 0"><h1 style="font-family:var(--font-display)">Không tìm thấy trang</h1><p>Liên kết có thể đã thay đổi.</p><a class="btn btn--sea" href="#/">Về trang chủ</a></div>`; };
 
   /* ---------- Router ---------- */
@@ -595,16 +626,17 @@
         const c = catBy[parts[1]];
         if (c) setMeta(`${c.name} Hòn Sơn | ${S.name}`, `${c.name} trên đảo Hòn Sơn: ${countIn(c.slug)} địa điểm, ghi rõ nguồn và số điện thoại công khai. ${c.desc}.`);
         html = listing(parts[1], params); after = () => bindListing(parts[1]);
-        nav = c && c.group === "luu-tru" ? "luu-tru" : c && c.group === "an-uong" ? "an-uong" : parts[1] === "checkin" ? "checkin" : ""; break;
+        nav = c ? c.group : ""; break;
       }
       case "tim-kiem": setMeta(`Tìm địa điểm trên đảo Hòn Sơn | ${S.name}`); html = listing(null, params); after = () => bindListing(null); break;
       case "dia-diem": html = detail(parts[1]); after = bindDetail; break;
       case "blog": if (!parts[1]) setMeta(`Cẩm nang du lịch Hòn Sơn | ${S.name}`, "Kinh nghiệm du lịch Hòn Sơn tự túc, lịch trình 2 ngày 1 đêm, ăn gì, 6 bãi biển đẹp."); html = parts[1] ? blogPost(parts[1]) : blogList(); nav = "blog"; break;
-      case "doi-tac": setMeta(`Đăng ký gian hàng | ${S.name}`, "Đưa homestay, quán ăn, dịch vụ tại Hòn Sơn lên danh bạ du lịch. Gói cơ bản miễn phí."); html = partner(); nav = "doi-tac"; after = bindPartner; break;
+      case "doi-tac": setMeta(`Đăng ký gian hàng | ${S.name}`, "Đưa quán ăn, dịch vụ, trải nghiệm tại Hòn Sơn lên danh bạ du lịch. Gói cơ bản miễn phí."); html = partner(); nav = "doi-tac"; after = bindPartner; break;
       case "lien-he": setMeta(`Liên hệ | ${S.name}`); html = contact(); nav = "lien-he"; after = bindContact; break;
       case "gioi-thieu": setMeta(`Giới thiệu đảo Hòn Sơn | ${S.name}`, "Hòn Sơn thuộc đặc khu Kiên Hải, An Giang: 11,5 km², 7 đỉnh núi, 6 bãi biển, cách Rạch Giá khoảng 65 km."); html = about(); break;
       case "yeu-thich": setMeta(`Địa điểm đã lưu | ${S.name}`); html = favorites(); after = bindFavorites; break;
-      case "khu-vuc": setMeta(`Hòn Sơn theo khu vực: Bãi Nhà, Bãi Bấc, Bãi Bàng | ${S.name}`, "Ăn, ở, chơi gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh."); html = areas(params); after = () => bindAreas(params); break;
+      case "ho-tro": setMeta(`Số điện thoại cứu hộ, hỗ trợ ở Hòn Sơn | ${S.name}`, "Số khẩn cấp khi du lịch Hòn Sơn: 112 tìm kiếm cứu nạn, 113 công an, 114 cứu hộ, 115 cấp cứu, và hotline hỗ trợ du khách."); html = support(); nav = "ho-tro"; break;
+      case "khu-vuc": setMeta(`Hòn Sơn theo khu vực: Bãi Nhà, Bãi Bấc, Bãi Bàng | ${S.name}`, "Ăn, chơi, chụp ảnh gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh."); html = areas(params); after = () => bindAreas(params); break;
       default: html = notFound();
     }
     app.innerHTML = html;

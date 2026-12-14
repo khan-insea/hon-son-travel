@@ -13,7 +13,8 @@ SHEET_CAT = {
 }
 TYPE = {"resort": "Resort", "khach-san": "Khách sạn · Nhà nghỉ", "homestay": "Homestay",
         "nha-hang": "Nhà hàng", "quan-an": "Quán ăn", "cafe": "Cà phê · Bar", "checkin": "Điểm check-in",
-        "dich-vu": "Vận chuyển", "tour": "Trải nghiệm", "cong-ty-tour": "Công ty tour"}
+        "dich-vu": "Vận chuyển", "tour": "Trải nghiệm", "cong-ty-tour": "Công ty tour",
+        "ve-tau": "Vé tàu"}
 AREA_FIX = {"Thiên Tuế": "Bãi Thiên Tuế", "Cầu cảng": "Cầu cảng Bãi Nhà"}
 # Mục trùng giữa các sheet: bỏ qua bản ở sheet này, giữ bản ở sheet Công ty tour
 SKIP = {"HS09-021", "HS09-022"}
@@ -44,9 +45,11 @@ OVERRIDES = {
   "HS07-022": dict(emoji="🎣", area="Bãi Bấc"), "HS07-023": dict(emoji="❤️"),
   "HS07-024": dict(emoji="🛕"), "HS07-025": dict(emoji="🛕"), "HS07-026": dict(emoji="🛕"),
   "HS07-027": dict(emoji="🛕"), "HS07-028": dict(emoji="🛕"), "HS07-029": dict(emoji="🛕"), "HS07-030": dict(emoji="🛕"),
-  "HS08-001": dict(emoji="⛴️", hot=True), "HS08-002": dict(emoji="⛴️"), "HS08-003": dict(emoji="⛴️"), "HS08-004": dict(emoji="⛴️"),
+  # Hãng tàu và đặt vé: tách khỏi sheet "Vận chuyển" thành danh mục "Vé tàu" (ve-tau)
+  "HS08-001": dict(cat="ve-tau", emoji="⛴️", hot=True), "HS08-002": dict(cat="ve-tau", emoji="⛴️"),
+  "HS08-003": dict(cat="ve-tau", emoji="⛴️"), "HS08-004": dict(cat="ve-tau", emoji="⛴️"),
   "HS08-005": dict(emoji="🚐"), "HS08-007": dict(emoji="🚲"), "HS08-010": dict(emoji="🚤"), "HS08-011": dict(emoji="🚤"),
-  "HS08-012": dict(id="dv-ve-tau", emoji="🎫"),
+  "HS08-012": dict(id="dv-ve-tau", cat="ve-tau", emoji="🎫"),
   "HS09-003": dict(emoji="🤿"), "HS09-004": dict(emoji="🎣"), "HS09-005": dict(emoji="🦑"), "HS09-006": dict(emoji="🏄"),
   "HS09-007": dict(emoji="🛶"), "HS09-008": dict(emoji="🥾", area="Núi Ma Thiên Lãnh"), "HS09-013": dict(emoji="⛺"),
   "HS09-014": dict(emoji="🍢"), "HS09-016": dict(emoji="🎉"), "HS09-017": dict(emoji="🐟"), "HS09-019": dict(emoji="🐟", area="Bãi Giếng"),
@@ -110,6 +113,7 @@ def main(path, out):
             if not cat or code in SKIP:
                 continue
             o = OVERRIDES.get(code, {})
+            cat = o.get("cat", cat)
             area = AREA_FIX.get(d["Khu vực"], d["Khu vực"])
             name = d["Tên / dịch vụ"]
             iid = o.get("id") or slug(name)

@@ -117,7 +117,7 @@ main{min-height:100vh;outline:none}
 .kicker{display:block;color:var(--sea);font-weight:600;font-size:var(--fs-1);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 
 /* ---------- Kế hoạch theo nhóm danh mục ---------- */
-.plan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4)}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
 .pgroup{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-5);background:var(--white)}
 .pgroup h3{font-size:var(--fs-4);margin-bottom:var(--s-1)}
 .pgroup p{color:var(--muted);font-size:var(--fs-2);margin-bottom:var(--s-3)}
@@ -446,3 +446,14 @@ body.is-detail .fab__btn--zalo,body.is-detail .fab__btn--call{display:none}
   /* Chừa chỗ cho nút nổi Zalo/Gọi ở cuối trang */
   .footer__bottom{padding-right:64px;padding-bottom:var(--s-6)}
 }
+
+/* Cứu hộ · Hỗ trợ (trang #/ho-tro và trang chủ) */
+.pgroup h3 a{color:inherit}
+.sos{list-style:none;margin:0 0 var(--s-5);padding:0;display:grid;gap:var(--s-3);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.sos__btn{display:flex;align-items:center;gap:var(--s-4);min-height:var(--tap);padding:var(--s-4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--white);color:var(--ink);box-shadow:var(--shadow-1)}
+.sos__btn:hover{text-decoration:none;border-color:var(--coral)}
+.sos__btn b{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:var(--r-md);background:var(--coral);color:var(--white);font-size:var(--fs-6);font-variant-numeric:tabular-nums}
+.sos__btn--site b{background:var(--sea)}
+.sos__btn strong{display:block;font-size:var(--fs-3)}
+.sos__btn small{display:block;color:var(--muted);font-size:var(--fs-2);line-height:1.45}
+.nav > a{white-space:nowrap}
