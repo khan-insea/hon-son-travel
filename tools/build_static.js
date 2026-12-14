@@ -20,7 +20,13 @@ for (const f of ["assets/js/data.js", "assets/js/directory.js"]) {
   // eslint-disable-next-line no-eval
   (0, eval)(fs.readFileSync(path.join(ROOT, f), "utf8"));
 }
-const { SITE: S, CATEGORIES: CATS, LISTINGS: L, POSTS } = window;
+const { SITE: S, POSTS } = window;
+// Lưu trú (danh mục hidden: true trong data.js) và HIDDEN_LISTINGS không có trang thật, không vào sitemap
+const CATS = window.CATEGORIES.filter(c => !c.hidden);
+const HIDDEN_IDS = new Set(window.HIDDEN_LISTINGS || []);
+const L = window.LISTINGS.filter(x => CATS.some(c => c.slug === x.cat) && !HIDDEN_IDS.has(x.id));
+const HIDDEN_L = window.LISTINGS.filter(x => !L.includes(x));
+const HIDDEN_CATS = window.CATEGORIES.filter(c => c.hidden);
 const AG = window.AREA_GUIDE || [];
 const catBy = Object.fromEntries(CATS.map(c => [c.slug, c]));
 const SHELL = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -98,7 +104,7 @@ function write(rel, html) {
 /* ---------- JSON-LD ---------- */
 const ORG = { "@type": "Organization", name: S.name, url: BASE + "/", ...(S.contactReady ? { telephone: "+84" + String(S.hotlineRaw).replace(/^0/, ""), email: S.email } : {}) };
 const crumbs = items => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: url(p) })) });
-const SCHEMA_TYPE = { checkin: "TouristAttraction", homestay: "LodgingBusiness", "khach-san": "Hotel", resort: "Resort", "nha-hang": "Restaurant", "quan-an": "Restaurant", cafe: "CafeOrCoffeeShop", "dich-vu": "LocalBusiness", tour: "LocalBusiness", "cong-ty-tour": "TravelAgency" };
+const SCHEMA_TYPE = { checkin: "TouristAttraction", homestay: "LodgingBusiness", "khach-san": "Hotel", resort: "Resort", "nha-hang": "Restaurant", "quan-an": "Restaurant", cafe: "CafeOrCoffeeShop", "dich-vu": "LocalBusiness", "ve-tau": "LocalBusiness", tour: "LocalBusiness", "cong-ty-tour": "TravelAgency" };
 function listingLd(it) {
   const o = { "@context": "https://schema.org", "@type": SCHEMA_TYPE[it.cat] || "LocalBusiness", name: it.name, url: url(listingPath(it)) };
   const d = it.desc || it.short; if (d) o.description = d;
@@ -203,9 +209,9 @@ function postPage(p) {
 
 function areasPage() {
   const title = `Hòn Sơn theo khu vực: Bãi Nhà, Bãi Bấc, Bãi Bàng | ${S.name}`;
-  const desc = "Ăn, ở, chơi gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh.";
+  const desc = "Ăn, chơi, chụp ảnh gần từng bãi biển trên đảo Hòn Sơn: Bãi Nhà, Bãi Bấc, Bãi Giếng, Bãi Bàng, Bãi Xếp, Bãi Thiên Tuế và núi Ma Thiên Lãnh.";
   const body = `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › Khu vực</nav>
-      <h1>Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, ở, chơi gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
+      <h1>Khám phá Hòn Sơn theo khu vực</h1><p>Ăn, chơi, chụp ảnh gần từng bãi biển và đỉnh Ma Thiên Lãnh.</p></div></section>
     <div class="container section">${AG.map(h => {
       const spot = L.find(x => x.id === h.spot), items = inHub(h);
       return `<section><h2>${esc(h.name)}</h2>${spot && (spot.desc || spot.short) ? `<p>${esc(spot.desc || spot.short)} <a href="${listingPath(spot)}">Xem chi tiết</a></p>` : ""}
@@ -217,15 +223,37 @@ function areasPage() {
     crumbs([["Trang chủ", "/"], ["Khu vực", "/khu-vuc/"]])] });
 }
 
+// Trang cứu hộ, hỗ trợ (/ho-tro/)
+function supportPage() {
+  const title = `Số điện thoại cứu hộ, hỗ trợ ở Hòn Sơn | ${S.name}`;
+  const desc = "Số khẩn cấp khi du lịch Hòn Sơn: 112 tìm kiếm cứu nạn, 113 công an, 114 cứu hộ, 115 cấp cứu, và hotline hỗ trợ du khách.";
+  const body = `<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › Cứu hộ · Hỗ trợ</nav>
+      <h1>Số điện thoại cứu hộ, hỗ trợ ở Hòn Sơn</h1><p>Các số khẩn cấp miễn phí, gọi được 24/7 từ mọi mạng di động.</p></div></section>
+    <div class="container section"><ul>${(window.SUPPORT_PHONES || []).map(p => `<li><a href="tel:${p.num}"><b>${p.num}</b></a>: ${esc(p.name)}. ${esc(p.desc)}</li>`).join("")}
+      ${S.contactReady ? `<li><a href="tel:${esc(S.hotlineRaw)}">${esc(S.hotline)}</a>: hỗ trợ du khách ${esc(S.name)} (không phải số cấp cứu).</li>` : ""}</ul></div>`;
+  return page({ title, desc, canonical: url("/ho-tro/"), body, jsonld: [crumbs([["Trang chủ", "/"], ["Cứu hộ · Hỗ trợ", "/ho-tro/"]])] });
+}
+
+// Link cũ tới chỗ ở đã ẩn: trang ngắn, noindex, chỉ về trang chủ (không để Google gặp lỗi 404)
+function removedPage(rel, name) {
+  const body = `<div class="container empty" style="padding:var(--s-9) 0"><h1>${esc(name)}: không còn trên ${esc(S.name)}</h1>
+    <p>${esc(S.name)} chỉ giới thiệu ăn uống, vui chơi, vé tàu và tiện ích trên đảo Hòn Sơn. Bạn vui lòng liên hệ và đặt phòng trực tiếp với chủ homestay, nhà nghỉ.</p>
+    <p><a class="btn btn--sea" href="/">Về trang chủ</a></p></div>`;
+  return page({ title: `${name} | ${S.name}`, desc: `${S.name} không giới thiệu chỗ ở. Xem vé tàu, ăn uống, vui chơi trên đảo Hòn Sơn.`, canonical: url(rel), noindex: true, body });
+}
+
 /* ---------- Chạy ---------- */
 // Xoá trang cũ để không sót trang của địa điểm đã bị xoá
-for (const d of ["dia-diem", "danh-muc", "blog", "khu-vuc"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
+for (const d of ["dia-diem", "danh-muc", "blog", "khu-vuc", "ho-tro"]) fs.rmSync(path.join(ROOT, d), { recursive: true, force: true });
 
 L.forEach(it => write(`dia-diem/${it.id}/index.html`, listingPage(it)));
 CATS.forEach(c => write(`danh-muc/${c.slug}/index.html`, categoryPage(c)));
 write("blog/index.html", blogIndex());
 POSTS.forEach(p => write(`blog/${p.slug}/index.html`, postPage(p)));
 write("khu-vuc/index.html", areasPage());
+write("ho-tro/index.html", supportPage());
+HIDDEN_L.forEach(it => write(`dia-diem/${it.id}/index.html`, removedPage(listingPath(it), it.name)));
+HIDDEN_CATS.forEach(c => write(`danh-muc/${c.slug}/index.html`, removedPage(catPath(c.slug), c.name)));
 
 // Phần SEO của trang chủ (index.html)
 const homeDesc = (SHELL.match(/<meta name="description" content="([^"]*)">/) || [])[1];
@@ -241,7 +269,7 @@ if (!/<!-- seo:start/.test(SHELL)) throw new Error("index.html thiếu đánh d�
 fs.writeFileSync(path.join(ROOT, "index.html"), SHELL.replace(/<!-- seo:start[\s\S]*?seo:end -->/, homeSeo));
 
 // sitemap.xml: chỉ các trang được lập chỉ mục
-const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"], ["/khu-vuc/", TODAY, "0.8"], ["/chinh-sach-bao-mat/", "2026-12-13", "0.3"],
+const entries = [["/", TODAY, "1.0"], ["/blog/", TODAY, "0.7"], ["/khu-vuc/", TODAY, "0.8"], ["/ho-tro/", TODAY, "0.7"], ["/chinh-sach-bao-mat/", "2026-12-13", "0.3"],
   ...CATS.map(c => [catPath(c.slug), TODAY, "0.8"]),
   ...POSTS.map(p => [postPath(p.slug), p.date, "0.7"]),
   ...L.filter(x => !isThin(x)).map(x => [listingPath(x), TODAY, "0.6"])];
@@ -253,4 +281,5 @@ ${entries.map(([p, d, pr]) => `  <url><loc>${url(p)}</loc><lastmod>${d}</lastmod
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
 const thin = L.filter(isThin).length;
+console.log(`Ẩn ${HIDDEN_L.length} địa điểm và ${HIDDEN_CATS.length} danh mục lưu trú (trang noindex, không vào sitemap).`);
 console.log(`Đã sinh ${L.length} trang địa điểm (${L.length - thin} lập chỉ mục, ${thin} noindex vì chưa đủ thông tin), ${CATS.length} trang danh mục, ${POSTS.length + 1} trang cẩm nang, 1 trang khu vực; sitemap ${entries.length} URL.`);

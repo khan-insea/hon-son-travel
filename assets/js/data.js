@@ -38,18 +38,42 @@ window.ISLAND_FACTS = [
   { icon: "⛴️", value: "≈65 km", label: "Từ Rạch Giá, tàu cao tốc ~1,5 giờ" }
 ];
 
-/* Danh mục (thứ tự = thứ tự hiển thị trên trang chủ) */
+/* Danh mục (thứ tự = thứ tự hiển thị). "group" = mục lớn trên web (xem SECTIONS bên dưới).
+   Từ 14/12/2026 web KHÔNG hiển thị lưu trú (homestay, khách sạn, resort): khách tự liên hệ và
+   đặt phòng trực tiếp với cơ sở. Các danh mục này có hidden: true, dữ liệu vẫn giữ trong directory.js
+   (và file Excel) để có thể bật lại; muốn hiện lại thì xoá hidden: true rồi chạy node tools/build_static.js. */
 window.CATEGORIES = [
-  { slug: "checkin",   name: "Điểm check-in",   icon: "📸", group: "kham-pha", desc: "Đỉnh núi, bãi biển, góc sống ảo đẹp nhất đảo" },
-  { slug: "homestay",  name: "Homestay",        icon: "🏡", group: "luu-tru",  desc: "Ở nhà dân, gần biển, giá mềm" },
-  { slug: "khach-san", name: "Khách sạn · Nhà nghỉ", icon: "🏨", group: "luu-tru", desc: "Phòng tiện nghi, gần cảng Bãi Nhà" },
-  { slug: "resort",    name: "Resort · Bungalow", icon: "🌴", group: "luu-tru", desc: "Nghỉ dưỡng view biển, yên tĩnh" },
+  { slug: "ve-tau",    name: "Vé tàu ra đảo",   icon: "⛴️", group: "ve-tau",   desc: "Hãng tàu cao tốc Rạch Giá – Hòn Sơn và nơi đặt vé" },
   { slug: "nha-hang",  name: "Nhà hàng hải sản", icon: "🦐", group: "an-uong", desc: "Hải sản tươi, nhum, tôm tích, mực" },
   { slug: "quan-an",   name: "Quán ăn",         icon: "🍜", group: "an-uong",  desc: "Bún nghệ, cháo hàu, cơm nhà làm" },
   { slug: "cafe",      name: "Cà phê · Bar",    icon: "☕", group: "an-uong",  desc: "Cà phê view biển, ngắm hoàng hôn" },
-  { slug: "dich-vu",   name: "Vận chuyển",      icon: "⛴️", group: "dich-vu",  desc: "Tàu cao tốc, thuê xe, xe điện, đưa đón" },
-  { slug: "tour",      name: "Trải nghiệm",     icon: "🤿", group: "dich-vu",  desc: "Lặn ngắm san hô, câu mực, SUP, trekking" },
-  { slug: "cong-ty-tour", name: "Công ty tour", icon: "🧳", group: "dich-vu", desc: "Đơn vị tổ chức tour Hòn Sơn trọn gói" }
+  { slug: "tour",      name: "Trải nghiệm",     icon: "🤿", group: "giai-tri", desc: "Lặn ngắm san hô, câu mực, SUP, trekking, làng chài" },
+  { slug: "cong-ty-tour", name: "Công ty tour", icon: "🧳", group: "giai-tri", desc: "Đơn vị tổ chức tour Hòn Sơn trọn gói" },
+  { slug: "dich-vu",   name: "Thuê xe · Đưa đón", icon: "🛵", group: "tien-ich", desc: "Thuê xe máy, xe điện, xe ôm, đưa đón bến tàu, thuê tàu riêng" },
+  { slug: "checkin",   name: "Chụp ảnh · Check-in", icon: "📸", group: "kham-pha", desc: "Đỉnh núi, bãi biển, góc chụp ảnh đẹp nhất đảo" },
+  { slug: "homestay",  name: "Homestay",        icon: "🏡", group: "luu-tru",  hidden: true, desc: "Ở nhà dân, gần biển" },
+  { slug: "khach-san", name: "Khách sạn · Nhà nghỉ", icon: "🏨", group: "luu-tru", hidden: true, desc: "Phòng gần cảng Bãi Nhà" },
+  { slug: "resort",    name: "Resort · Bungalow", icon: "🌴", group: "luu-tru", hidden: true, desc: "Nghỉ dưỡng view biển" }
+];
+/* Địa điểm lẻ không hiển thị (theo id), ví dụ gói combo có kèm chỗ ở */
+window.HIDDEN_LISTINGS = ["combo-ve-tau-luu-tru-thue-xe"];
+
+/* 6 mục lớn của web (trang chủ, menu, trang đã lưu). "ho-tro" không có danh mục: trang #/ho-tro. */
+window.SECTIONS = [
+  { key: "ve-tau",   name: "Vé tàu",            desc: "Hãng tàu Rạch Giá – Hòn Sơn, nơi đặt vé, lịch tàu.", href: "#/danh-muc/ve-tau" },
+  { key: "an-uong",  name: "Ăn uống",           desc: "Hải sản tươi, món bản địa, cà phê view biển.", href: "#/danh-muc/nha-hang" },
+  { key: "giai-tri", name: "Giải trí",          desc: "Lặn ngắm san hô, câu mực, trekking, tour làng chài.", href: "#/danh-muc/tour" },
+  { key: "tien-ich", name: "Tiện ích",          desc: "Thuê xe máy, xe điện, xe ôm, đưa đón bến tàu.", href: "#/danh-muc/dich-vu" },
+  { key: "ho-tro",   name: "Cứu hộ · Hỗ trợ",   desc: "Số khẩn cấp 112, 113, 114, 115 và hotline hỗ trợ du khách.", href: "#/ho-tro" },
+  { key: "kham-pha", name: "Chụp ảnh · Check-in", desc: "Đỉnh núi, bãi biển, góc ngắm hoàng hôn.", href: "#/danh-muc/checkin" }
+];
+
+/* Số điện thoại khẩn cấp toàn quốc (gọi miễn phí, 24/7). Chỉ thêm số địa phương khi có nguồn chính thức. */
+window.SUPPORT_PHONES = [
+  { num: "112", name: "Tìm kiếm cứu nạn", desc: "Gặp nạn trên biển hoặc trên núi, lạc đường, mất liên lạc, thiên tai." },
+  { num: "113", name: "Công an", desc: "Mất cắp, gây rối, cần bảo vệ an ninh trật tự." },
+  { num: "114", name: "Cứu hoả, cứu nạn cứu hộ", desc: "Cháy nổ, tai nạn cần cứu người, cứu tài sản." },
+  { num: "115", name: "Cấp cứu y tế", desc: "Tai nạn, đuối nước, bệnh cấp tính cần xe cấp cứu." }
 ];
 
 /* Khu vực dùng cho bộ lọc: tự lấy từ dữ liệu địa điểm (xem app.js) */
@@ -66,7 +90,7 @@ window.POSTS = [
     imgAlt: "Tàu cá màu xanh đỏ neo trên biển xanh ngoài khơi Phú Quốc",
     credit: { caption: "Tàu cá ngoài khơi Phú Quốc, vùng biển Tây Nam", author: "Elmschrat", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Fishing_boat_Phu_Quoc.jpg" },
     date: "2026-12-01", read: "8 phút", tags: ["Kinh nghiệm", "Tự túc"],
-    excerpt: "Đi tàu gì, ở đâu, ăn gì, đi đâu chơi — mọi điều cần biết trước chuyến đi đảo Hòn Sơn.",
+    excerpt: "Đi tàu gì, ăn gì, đi đâu chơi, gặp sự cố gọi ai — mọi điều cần biết trước chuyến đi đảo Hòn Sơn.",
     body: `
 <p>Hòn Sơn (còn gọi là Hòn Sơn Rái, đảo Lại Sơn) là hòn đảo yên bình ở vùng biển Tây Nam, nay thuộc <strong>đặc khu Kiên Hải, tỉnh An Giang</strong> (trước đây thuộc xã Lại Sơn, huyện Kiên Hải, tỉnh Kiên Giang). Đảo rộng khoảng 11,5 km², cách Rạch Giá khoảng 65 km, nổi tiếng với 7 đỉnh núi và 6 bãi biển còn hoang sơ.</p>
 <h2>1. Thời điểm nên đi</h2>
@@ -77,8 +101,8 @@ window.POSTS = [
 <li><strong>Tàu cao tốc Rạch Giá – Hòn Sơn:</strong> khoảng 1,5 giờ, giá tham khảo ~160.000đ/lượt. Nên đi chuyến xe đêm để kịp tàu sáng.</li>
 <li><strong>Trên đảo:</strong> thuê xe máy (~200.000đ/ngày), hoặc đi bộ quanh khu Bãi Nhà.</li>
 </ul>
-<h2>3. Ở đâu?</h2>
-<p>Khu <strong>Bãi Nhà</strong> gần cảng, tiện ăn uống; <strong>Bãi Bàng</strong> hợp nghỉ dưỡng gần biển; <strong>Bãi Giếng</strong> gần chợ hải sản. Dịp lễ, cuối tuần nên đặt phòng trước. Xem danh sách <a href="#/danh-muc/homestay">homestay</a> và <a href="#/danh-muc/khach-san">nhà nghỉ</a>.</p>
+<h2>3. Chỗ ở</h2>
+<p>Khu <strong>Bãi Nhà</strong> gần cảng, tiện ăn uống; <strong>Bãi Bàng</strong> gần bãi tắm đẹp; <strong>Bãi Giếng</strong> gần chợ hải sản. Bạn liên hệ và đặt phòng trực tiếp với chủ nhà; dịp lễ, cuối tuần nên đặt sớm.</p>
 <h2>4. Ăn gì?</h2>
 <p>Nhum nướng mỡ hành, tôm tích hấp, gỏi cá trích cuốn bánh tráng, canh chua cá rìa, cháo hàu và bún nghệ buổi sáng. Mẹo: ra chợ Bãi Giếng mua hải sản rồi nhờ quán chế biến.</p>
 <h2>5. Lưu ý</h2>
@@ -147,6 +171,7 @@ window.FAQS = [
   { q: "Đi tàu ra Hòn Sơn mất bao lâu?", a: "Tàu cao tốc từ Rạch Giá mất khoảng 1,5 giờ. Nên đặt vé trước dịp lễ, cuối tuần." },
   { q: "Trên đảo có ATM không?", a: "Rất hạn chế. Bạn nên mang theo đủ tiền mặt; nhiều nơi nhận chuyển khoản." },
   { q: "Có thể mang xe máy ra đảo?", a: "Có thể gửi xe theo tàu (có phụ phí). Thuê xe trên đảo thường tiện và rẻ hơn." },
+  { q: "Gặp sự cố trên đảo thì gọi ai?", a: "Gọi 112 (tìm kiếm cứu nạn), 113 (công an), 114 (cứu hoả, cứu hộ) hoặc 115 (cấp cứu). Các số này miễn phí, gọi được 24/7. Xem trang Cứu hộ và hỗ trợ." },
   { q: "Tôi muốn đưa cơ sở kinh doanh của mình lên web?", a: "Vào mục Đối tác, điền form đăng ký gian hàng. Gói Cơ bản miễn phí." }
 ];
 
