@@ -40,5 +40,8 @@ jobs:
         working-directory: src
         run: |
           node tools/build_static.js
+          # Bỏ qua ngày <lastmod> trong sitemap.xml (build_static ghi ngày chạy, đổi mỗi ngày)
           git status --porcelain
-          test -z "$(git status --porcelain)"
+          git diff --stat -I '<lastmod>'
+          git diff --quiet -I '<lastmod>'
+          test -z "$(git status --porcelain --untracked-files=all | grep -v '^ M ')"
