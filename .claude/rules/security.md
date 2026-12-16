@@ -39,3 +39,4 @@
 - `security-audit` (Cloudflare): mặc định chỉ dùng chế độ hướng dẫn. Chế độ audit đầy đủ (6 giai đoạn, nhiều subagent, ghi báo cáo ra `~/security-audit-skill/`) chỉ khi chủ dự án yêu cầu rõ "audit toàn bộ". Tuyệt đối không thăm dò endpoint đang chạy.
 - `agent-config-audit`, `skill-supply-chain-audit`, `agent-incident-response`: script Python chỉ đọc file, không dùng mạng (đã kiểm tra 13/12/2026), nhưng vẫn phải xin phép trước khi chạy. `agent-incident-response` không tự xoá, gỡ cài đặt hay thu hồi secret; chủ dự án thực hiện hoặc duyệt từng bước.
 - Lệnh có sẵn của Claude Code `/security-review` dùng để rà soát bảo mật thay đổi trên nhánh hiện tại trước khi mở PR.
+- **CSP hiện tại** (16/12/2026): đã chuyển từ Report-Only sang `Content-Security-Policy` chặn thật. Thêm dịch vụ ngoài mới (script, font, iframe, API) phải sửa CSP trong `vercel.json` trong cùng PR, nếu không trình duyệt sẽ chặn. Lùi lại: đổi tên header về `Content-Security-Policy-Report-Only`.
